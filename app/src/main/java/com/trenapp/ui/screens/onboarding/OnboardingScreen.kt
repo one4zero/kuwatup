@@ -127,6 +127,7 @@ import kotlin.math.roundToInt
 class OnboardingViewModel(
     private val store: ProfileStore,
     private val body: com.trenapp.data.repo.BodyRepository,
+    private val programs: com.trenapp.data.repo.ProgramRepository,
     private val initial: UserProfile,
 ) : ViewModel() {
     /** Анкету уже открывали: после выгрузки приложения модель новая, а номер шага система восстановила. */
@@ -179,11 +180,24 @@ class OnboardingViewModel(
         )
     }
 
+    private var finishing = false
+
     fun finish(onDone: () -> Unit) {
+        if (finishing) return
+        finishing = true
         applyAbout()
         viewModelScope.launch {
             // Анкету закрывают сразу: запись не должна оборваться вместе с экраном.
             withContext(NonCancellable) {
+                // Сначала программа, потом профиль: с ним открывается главная, и она не должна мелькнуть пустой.
+                // Не собралась — не беда, на главной есть кнопка.
+                if (!initial.onboarded) {
+                    try {
+                        programs.first(draft)
+                    } catch (e: Exception) {
+                        android.util.Log.w("KuwatUp", "Первая программа не собралась", e)
+                    }
+                }
                 val (before, saved) = store.update { if (initial.onboarded) edited(it) else draft.copy(onboarded = true) }
                 body.onProfileSaved(before, saved)
             }
@@ -202,7 +216,7 @@ private const val LAST_STEP = 6
 @Composable
 fun OnboardingScreen(initial: UserProfile, startStep: Int, onDone: () -> Unit) {
     val container = appContainer()
-    val vm: OnboardingViewModel = viewModel { OnboardingViewModel(container.profileStore, container.body, initial) }
+    val vm: OnboardingViewModel = viewModel { OnboardingViewModel(container.profileStore, container.body, container.programs, initial) }
     var step by rememberSaveable { mutableIntStateOf(startStep) }
     val editing = initial.onboarded
     val signIn = rememberSignIn()

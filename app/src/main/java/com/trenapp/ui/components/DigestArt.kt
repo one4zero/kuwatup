@@ -40,15 +40,15 @@ import kotlin.math.roundToInt
 /** Тонкий технический шрифт дайджеста и картинок, которыми делятся. */
 fun thinFace(context: Context): Typeface = ResourcesCompat.getFont(context, R.font.sofia_sans) ?: Typeface.DEFAULT
 
-/** Без языка этот шрифт рисует кириллицу по-болгарски: «д» и «г» выглядят чужими. */
-private val russian = LocaleList(I18n.locale)
+/** То же, что FontLocales в теме, для рисования на холсте. */
+private val fontLocales = LocaleList.forLanguageTags("ru,tr")
 
 fun thinPaint(face: Typeface, size: Float, weight: Int, color: Color = Color.White, align: Paint.Align = Paint.Align.LEFT) =
     Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
         typeface = face
         fontVariationSettings = "'wght' $weight"
         textSize = size
-        textLocales = russian
+        textLocales = fontLocales
         this.color = color.toArgb()
         textAlign = align
     }

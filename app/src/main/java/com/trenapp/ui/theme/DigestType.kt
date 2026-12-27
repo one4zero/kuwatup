@@ -1,13 +1,11 @@
 package com.trenapp.ui.theme
 
-import com.trenapp.i18n.I18n
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.sp
 import com.trenapp.R
 
@@ -36,7 +34,6 @@ object DigestType {
         fontWeight = FontWeight(weight),
         fontSize = size.sp,
         lineHeight = line.sp,
-        // Без языка этот шрифт рисует кириллицу по-болгарски.
-        localeList = LocaleList(I18n.lang.tag),
+        localeList = FontLocales,
     )
 }

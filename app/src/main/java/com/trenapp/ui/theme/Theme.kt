@@ -1,6 +1,5 @@
 package com.trenapp.ui.theme
 
-import com.trenapp.i18n.I18n
 import android.graphics.drawable.ColorDrawable
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -319,14 +318,20 @@ private fun semi(weight: Int) = Font(
 /** Чертёжный узкий шрифт: крупные цифры помещаются в строку, русские буквы собраны и плотны. */
 val SofiaSemi = FontFamily(semi(450), semi(500), semi(600), semi(650), semi(700), semi(750), semi(800), semi(850))
 
+/**
+ * Без языка этот шрифт рисует кириллицу по-болгарски. Список от языка приложения не зависит: стили создаются один раз,
+ * а язык меняют на ходу, и русские названия своих продуктов бывают в приложении на любом языке. Для каждого письма
+ * берётся первый подходящий язык: для кириллицы русский, для латиницы турецкий.
+ */
+internal val FontLocales = LocaleList("ru,tr")
+
 private fun style(size: Int, weight: Int, line: Int, spacing: Double = 0.0) = TextStyle(
     fontFamily = SofiaSemi,
     fontWeight = FontWeight(weight),
     fontSize = size.sp,
     lineHeight = line.sp,
     letterSpacing = spacing.em,
-    // Без языка этот шрифт рисует кириллицу по-болгарски.
-    localeList = LocaleList(I18n.lang.tag),
+    localeList = FontLocales,
 )
 
 /**

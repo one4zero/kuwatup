@@ -155,6 +155,11 @@ class ProgramRepository(
     suspend fun setup(profile: UserProfile): Setup =
         dao.getActive()?.let { ProgramFit.setupOf(it, profile, exerciseIds(it)) } ?: Setup.of(profile)
 
+    /** Первая программа сразу после анкеты. Ту, что уже есть, не трогает: она могла прийти из аккаунта или из копии. */
+    suspend fun first(profile: UserProfile) {
+        if (dao.getActive() == null) generate(profile)
+    }
+
     /**
      * Собирает новую программу под профиль и делает её активной. Старая для этого же места удаляется, для другого
      * откладывается: неделя дома не должна стоить человеку его программы для зала. История тренировок остаётся.
