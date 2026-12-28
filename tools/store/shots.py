@@ -6,6 +6,8 @@ from PIL import Image
 from render import OUT, shoot
 
 BAR = 128  # строка состояния: в магазине она лишняя
+CARD = (30, 1683, 1050, 2092)  # карточка итогов на снимке 2
+LEVEL = (30, 1144, 1050, 1664)  # карточка уровня силы на снимке 7
 
 # Номер снимка, помещать ли экран целиком, заголовок по языкам. Порядок — как на странице магазина.
 SHOTS = [
@@ -35,11 +37,30 @@ def page(src, whole, title):
     </div>'''
 
 
+def muscles(digest, progress, title):
+    """Фигура только до пояса: ниже её закрывают карточки итогов и уровня с тех же экранов."""
+    def data(src, box):
+        buf = io.BytesIO()
+        Image.open(src).convert('RGB').crop(box).save(buf, 'PNG')
+        return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+    card = 'position:absolute;left:30px;width:1020px;border-radius:54px;overflow:hidden;box-shadow:0 0 0 3px #39424B,0 30px 80px #000a'
+    return f'''<div style="position:relative;width:1080px;height:1920px;background:linear-gradient(#232A31,#0F1215 70%);color:#fff;overflow:hidden">
+      <div style="position:absolute;left:90px;right:90px;top:0;height:372px;display:flex;align-items:center">
+        <div style="font-size:78px;font-weight:600;line-height:1.12;letter-spacing:-.8px;text-wrap:balance">{title}</div></div>
+      <div style="position:absolute;left:40px;top:372px;width:1000px;height:1700px;background:#0B0D0F;border-radius:54px;overflow:hidden;box-shadow:0 0 0 3px #39424B,0 30px 80px #0008">
+        <img src="{data(digest, (0, BAR, 1080, 920))}" style="display:block;width:100%"></div>
+      <div style="{card};top:1066px"><img src="{data(digest, CARD)}" style="display:block;width:100%"></div>
+      <div style="{card};top:1506px"><img src="{data(progress, LEVEL)}" style="display:block;width:100%"></div>
+    </div>'''
+
+
 def main(raw):
     jobs = [(lang, i, n, whole, names[lang]) for i, (n, whole, names) in enumerate(SHOTS, 1) for lang in names]
     def run(j):
         lang, i, n, whole, title = j
-        shoot(page(os.path.join(raw, f'{lang}-{n}.png'), whole, title), 1080, 1920, os.path.join(OUT, lang, f'{i}.png'))
+        src = os.path.join(raw, f'{lang}-{n}.png')
+        html = muscles(src, os.path.join(raw, f'{lang}-7.png'), title) if n == 2 else page(src, whole, title)
+        shoot(html, 1080, 1920, os.path.join(OUT, lang, f'{i}.png'))
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(run, jobs))
 
