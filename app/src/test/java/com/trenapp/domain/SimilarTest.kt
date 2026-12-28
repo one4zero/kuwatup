@@ -87,8 +87,58 @@ class SimilarTest {
             listOf(we(0, 100, 200), we(1, null), we(2, null), we(3, null), we(4, null), we(5, null, null), we(6, 300), we(7, null)),
         )
         assertEquals(3, w.ordinal(w.exercises[5]))
-        // Вернулись к начатому раньше: номер у него прежний.
-        assertEquals(1, w.ordinal(w.exercises[0]))
         assertEquals(2, w.ordinal(w.exercises[6]))
+        // К начатому и отложенному вернулись после двух сделанных: оно третье, а не первое.
+        val back = w.copy(exercises = w.exercises.map { if (it.order == 0) we(0, 100, null) else if (it.order == 3) we(3, 250) else it })
+        assertEquals(3, back.ordinal(back.exercises[0]))
+        // А следующее новое — четвёртое: начатое тоже в счёте.
+        assertEquals(4, back.ordinal(back.exercises[5]))
+    }
+
+    @Test
+    fun `a skipped exercise is out of the count and can come back`() {
+        val session = WorkoutSessionEntity(id = 1, ruTitle = "День", startedAt = 0)
+        val w = ActiveWorkout(session, listOf(we(0, 100, 200).copy(closed = true), we(1, null, null).copy(closed = true), we(2, null, null)))
+        assertTrue(w.exercises[1].isSkipped)
+        assertEquals(listOf(0, 2), w.active.map { it.order })
+        assertEquals(4, w.totalSets)
+        assertEquals(2, w.current?.order)
+        assertEquals(2, w.ordinal(w.exercises[2]))
+        // Осталось только пропущенное: тренировку можно завершать.
+        val rest = w.copy(exercises = listOf(w.exercises[0], w.exercises[1]))
+        assertTrue(rest.allFinished)
+        assertEquals(rest.totalSets, rest.doneSets)
+        // Вернули: снова в счёте. Начатое пропущенным не бывает.
+        assertEquals(false, w.exercises[1].copy(closed = false).isSkipped)
+        assertEquals(false, we(1, 100, null).copy(closed = true).isSkipped)
+        // Пропустили всё, ничего не сделав: сделанной такая тренировка не считается.
+        assertEquals(false, ActiveWorkout(session, listOf(we(0, null).copy(closed = true))).allFinished)
+    }
+
+    @Test
+    fun `the exercise open on the screen is the current one everywhere`() {
+        val w = ActiveWorkout(WorkoutSessionEntity(id = 1, ruTitle = "День", startedAt = 0), listOf(we(0, 100, null), we(1, null), we(2, null, null)))
+        assertEquals(0, w.current?.order)
+        assertEquals(2, w.copy(focus = 2).current?.order)
+        assertEquals(2, w.copy(focus = 2).upNext?.order)
+        // Все его подходы отмечены: следующий подход уже у другого.
+        val full = w.copy(exercises = listOf(we(0, null), we(1, null), we(2, 100, 200)), focus = 2)
+        assertEquals(2, full.current?.order)
+        assertEquals(0, full.upNext?.order)
+    }
+
+    @Test
+    fun `skipping the warm-up or the cool-down is kept next to the closed exercises`() {
+        val s = WorkoutSessionEntity(id = 1, ruTitle = "День", startedAt = 0, closedExercises = "-1,0,3")
+        val both = s.withSkip(WorkoutSessionEntity.SKIP_WARMUP, true).withSkip(WorkoutSessionEntity.SKIP_COOLDOWN, true)
+        assertTrue(both.warmupSkipped && both.cooldownSkipped)
+        assertEquals(setOf(-1, 0, 3), both.closedOrders)
+        // Завершили ещё одно упражнение: пропуски на месте.
+        val more = both.copy(closedExercises = both.closedText(both.closedOrders + 4))
+        assertTrue(more.warmupSkipped && more.cooldownSkipped)
+        assertEquals(setOf(-1, 0, 3, 4), more.closedOrders)
+        val back = more.withSkip(WorkoutSessionEntity.SKIP_COOLDOWN, false)
+        assertTrue(back.warmupSkipped && !back.cooldownSkipped)
+        assertEquals("", s.copy(closedExercises = "").withSkip(WorkoutSessionEntity.SKIP_WARMUP, true).withSkip(WorkoutSessionEntity.SKIP_WARMUP, false).closedExercises)
     }
 }

@@ -165,7 +165,7 @@ private fun minutesLeft(w: ActiveWorkout, wall: Long): Int {
     val lastDone = w.exercises.flatMap { it.sets }.mapNotNull { if (it.isDone) it.completedAt else null }.maxOrNull()
     val pausedSince by appContainer().workouts.pausedSinceMark.collectAsStateWithLifecycle()
     val since = if (lastDone != null) ((w.session.pausedAt ?: wall) - lastDone - pausedSince).coerceAtLeast(0) else active
-    return ((WorkoutEstimate.remainingMs(w.exercises, active, since, stopwatch?.setId) + 59_999) / 60_000).toInt()
+    return ((WorkoutEstimate.remainingMs(w.active, active, since, stopwatch?.setId) + 59_999) / 60_000).toInt()
 }
 
 /** «12:40, ещё ≈ 48 мин»: сколько идёт тренировка и сколько примерно ещё. */
@@ -201,7 +201,7 @@ internal fun WorkoutDetails(open: Boolean, w: ActiveWorkout, onHide: () -> Unit,
             add(clock(w.activeMs(wall)) to t("идёт, начало в {0}", hour(w.session.startedAt)))
             if (left > 0) add(t("≈ {0} мин", left) to t("осталось, до {0}", hour(wall + left * 60_000L)))
             add(t("{0} из {1}", w.doneSets, w.totalSets) to t("подходов"))
-            add(t("{0} из {1}", w.doneExercises, w.exercises.size) to t("упражнений"))
+            add(t("{0} из {1}", w.doneExercises, w.active.size) to t("упражнений"))
             if (w.volume > 0) add(formatVolume(w.volume) to t("поднято"))
             if (rests.isNotEmpty()) add(formatTimer(rests.average().toLong() * 1000) to t("отдых в среднем"))
             if (paused >= 1000) add(clock(paused) to t("на паузе"))

@@ -77,6 +77,14 @@ class RestTimer(private val signals: Signals, private val scope: CoroutineScope)
         }
     }
 
+    /** Пока отдыхали, выбрали другое упражнение: сигнал должен назвать его. */
+    fun aimAt(exerciseName: String) {
+        val s = _state.value ?: return
+        if (s.exerciseName == exerciseName) return
+        // После конца отдыха сигнал уже был: повторять его незачем.
+        if (s.frozenLeftMs == null && s.endsAt <= now()) _state.value = s.copy(exerciseName = exerciseName) else schedule(s.copy(exerciseName = exerciseName))
+    }
+
     /** «Начать подход»: отдых закончен, записываем, сколько отдыхали. */
     fun skip() = finishRest(record = true, extraSetMs = 0)
 

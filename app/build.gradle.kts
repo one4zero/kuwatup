@@ -48,12 +48,14 @@ android {
         applicationId = "com.kuwatup.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 42
-        versionName = "1.8.2"
+        versionCode = 43
+        versionName = "1.8.3"
         buildConfigField("boolean", "ACHIEVEMENTS", "$achievements")
         // Вкладка «Советы» в «Прогрессе» выключена, пока её не переделают. Код и тексты на месте. Прежде чем включать:
         // страницу о беременности человек должен открывать сам, а не получать из-за пола в анкете.
         buildConfigField("boolean", "ADVICE", "false")
+        // Вкладка «Что съесть» в «Питании» выключена, пока её не переделают. Код и тексты на месте.
+        buildConfigField("boolean", "FOOD_ADVICE", "false")
         // Сборка для Google Play: без ссылки на APK, без Health Connect и без того, что магазин просит обосновать.
         buildConfigField("boolean", "STORE", "false")
         buildConfigField("String", "CLOUD_KEY", "\"${cloud.getProperty("apiKey", "")}\"")

@@ -78,6 +78,7 @@ class ProfileLinks(
     val account: () -> Unit,
     val overview: () -> Unit,
     val training: () -> Unit,
+    val notifications: () -> Unit,
     val pulse: () -> Unit,
     val fasting: () -> Unit,
     val data: () -> Unit,
@@ -230,7 +231,7 @@ private fun AccountRow(onOpen: () -> Unit) {
     }
 }
 
-/** Тренировка, пульс, пост: у каждой темы свой экран. */
+/** Тренировка, уведомления, пульс, пост: у каждой темы свой экран. */
 @Composable
 private fun Topics(profile: UserProfile, links: ProfileLinks) {
     val container = appContainer()
@@ -252,9 +253,15 @@ private fun Topics(profile: UserProfile, links: ProfileLinks) {
     Slab(top = 8.dp, bottom = 8.dp) {
         ListRow(
             title = t("Тренировка"),
-            subtitle = problem ?: t("Отдых {0}, {1}", restLabel(profile.restTimerSec), signalsText(signals.first, signals.second)),
-            subtitleColor = if (problem != null) Palette.Fat else Palette.TextSecondary,
+            subtitle = t("Отдых {0}", restLabel(profile.restTimerSec)),
             onClick = links.training,
+        )
+        Hairline()
+        ListRow(
+            title = t("Уведомления"),
+            subtitle = problem ?: signalsText(signals.first, signals.second).cap(),
+            subtitleColor = if (problem != null) Palette.Fat else Palette.TextSecondary,
+            onClick = links.notifications,
         )
         Hairline()
         val blocked = device.first.isNotEmpty() && !sensorAllowed

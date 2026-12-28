@@ -90,7 +90,7 @@ object LiveText {
                 restOver = over,
             )
         }
-        val next = w.exercises.firstOrNull { !it.isComplete }?.let { e ->
+        val next = w.upNext?.let { e ->
             val idx = e.sets.indexOfFirst { !it.isDone }
             if (idx >= 0) t("{0}, подход {1} из {2}", e.exercise.name, idx + 1, e.sets.size) else null
         }
@@ -111,10 +111,10 @@ object LiveText {
         )
     }
 
-    /** «Жим лёжа, подход 3 из 4»: тот же порядок, что на экране тренировки. */
+    /** «Жим лёжа, подход 3 из 4»: то упражнение, что открыто на экране тренировки, иначе то, после которого отдыхают. */
     fun nextUp(w: ActiveWorkout, r: RestState): String? {
-        val same = w.exercises.firstOrNull { it.order == r.exerciseOrder }
-        val target = same?.takeIf { !it.isComplete } ?: w.exercises.firstOrNull { !it.isComplete } ?: return null
+        val same = w.active.firstOrNull { it.order == r.exerciseOrder && !it.isComplete }
+        val target = w.upNext?.takeIf { it.order == w.focus } ?: same ?: w.upNext ?: return null
         val idx = target.sets.indexOfFirst { !it.isDone }
         if (idx < 0) return null
         return t("{0}, подход {1} из {2}", target.exercise.name, idx + 1, target.sets.size)

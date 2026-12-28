@@ -1,1 +1,1 @@
-Antrenman programı artık ilk sorulardan hemen sonra hazır. Uygulamada dil değiştirildikten sonra Rusça harfler doğru görünüyor.
+Artık bir egzersizi, ısınmayı veya soğumayı atlayabilirsiniz: her egzersizin yanında üç nokta var. Üstteki sayı kaçıncı egzersizde olduğunuzu gösterir. Bildirimler artık ayarlarda ayrı bir bölüm: ses, titreşim, simge ve izinler tek yerde. Antrenman programı ilk sorulardan hemen sonra hazır. “Ne yesem” sekmesi şimdilik kaldırıldı. Dil değiştirildikten sonra Rusça harfler doğru görünüyor.

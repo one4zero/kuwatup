@@ -203,7 +203,8 @@ class Signals(private val context: Context) {
         }
     }
 
-    private fun createChannels() {
+    /** Категории уведомлений в настройках телефона. Повторный вызов обновляет названия: язык могли сменить. */
+    fun createChannels() {
         val nm = notifications ?: return
         val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val attrs = AudioAttributes.Builder()

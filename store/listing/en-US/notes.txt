@@ -1,1 +1,1 @@
-Your workout plan is now ready right after the first questions. Russian letters look right after you change the language in the app.
+You can now skip an exercise, the warm-up or the cool-down: tap the three dots next to any exercise. The number at the top counts the exercises you have done. Notifications now have their own item in Settings: sound, vibration, icon and permissions in one place. Your workout plan is ready right after the first questions. The “What to eat” tab is removed for now. Russian letters look right after you change the language.

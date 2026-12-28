@@ -135,11 +135,15 @@ fun WorkoutResultScreen(
                 if (justFinished) {
                     CooldownCard(
                         load = Cooldown.load(r.exercises.map { Triple(it.exercise.primary, it.exercise.secondary, it.sets.size) }),
-                        done = r.session.cooldownDone,
+                        done = r.session.cooldownDone || r.session.cooldownSkipped,
                         expandWhen = true,
                         onDone = {
                             result = r.copy(session = r.session.copy(cooldownDone = true))
                             scope.launch { container.workouts.setCooldownDone(sessionId, true) }
+                        },
+                        onSkip = {
+                            result = r.copy(session = r.session.withSkip(com.trenapp.data.db.WorkoutSessionEntity.SKIP_COOLDOWN, true))
+                            scope.launch { container.workouts.setCooldownSkipped(sessionId, true) }
                         },
                         home = r.home,
                     )

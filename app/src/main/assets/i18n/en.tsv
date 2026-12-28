@@ -1904,7 +1904,8 @@ KuwatUp будет хранить на сервере Google в Европе в�
 Опыт	Experience
 Активность	Activity
 Вход через Google: одни записи на всех телефонах	Sign in with Google: the same data on all your phones
-Отдых {0}, {1}	Rest {0}, {1}
+Отдых {0}	Rest {0}
+Уведомления	Notifications
 Пульс	Heart rate
 Нет доступа к Bluetooth: датчик не подключится	No Bluetooth access: the sensor won't connect
 Резервная копия, выгрузка для ИИ и Excel	Backup, export for AI and Excel
@@ -1983,7 +1984,6 @@ APK и что изменилось, на GitHub	APK and what has changed, on Git
 В запуске приложений отключите для KuwatUp автоматическое управление и разрешите работу в фоне.	In the app launch settings, turn off automatic management for KuwatUp and allow it to run in the background.
 Разрешите KuwatUp автозапуск и работу в фоне.	Allow KuwatUp to autostart and run in the background.
 В настройках батареи для KuwatUp выберите «Без ограничений».	In the battery settings for KuwatUp, choose “Unrestricted”.
-Уведомления	Notifications
 Разрешены	Allowed
 Выключены: в свёрнутом приложении сигнал об отдыхе не придёт	Off: the rest alert won't arrive when the app is minimized
 Сигнал конца отдыха	End-of-rest alert
@@ -2018,18 +2018,21 @@ APK и что изменилось, на GitHub	APK and what has changed, on Git
 Звук	Sound
 Короткий сигнал, за 10 секунд тихий	A short beep, plus a quiet one 10 seconds before
 Вибрация	Vibration
+Пока идёт тренировка	During a workout
+Значок в строке состояния	Status bar icon
+Виден слева вверху, пока идёт тренировка	Shows at the top left while a workout is in progress
+Тренировка только в шторке, одной строкой	Workout shown only in the notification shade, in one line
 Чтобы сигнал точно пришёл	To make sure the alert arrives
 Всё нужное включено	Everything needed is on
 Есть что включить	Some settings need to be turned on
+Настройки уведомлений в телефоне	Notification settings on your phone
+Категории, звук и экран блокировки	Categories, sound and lock screen
 Отдых между подходами	Rest between sets
 Для свободных тренировок. В программе отдых задан у каждого упражнения.	For freestyle workouts. In a program, each exercise has its own rest time.
 Когда приложение свёрнуто	When the app is minimized
 Отдых в небольшой капсуле вверху экрана	Rest in a small capsule at the top of the screen
 Отдых в капсуле вверху экрана. Понадобится разрешение «Поверх других приложений»	Rest in a capsule at the top of the screen. It needs the “Display over other apps” permission
 Android при этом пишет «KuwatUp поверх других приложений». Чтобы скрыть, зажмите это уведомление в шторке.	Android then says “KuwatUp is displaying over other apps”. To hide it, long-press this notification in the notification shade.
-Значок в строке состояния	Status bar icon
-Виден слева вверху, пока идёт тренировка	Shows at the top left while a workout is in progress
-Тренировка только в шторке, одной строкой	Workout shown only in the notification shade, in one line
 Добавки	Supplements
 За месяц	Monthly totals
 Тренировки по неделям	Workouts by week
@@ -2311,6 +2314,7 @@ Android при этом пишет «KuwatUp поверх других прил�
 Ничего не нашлось. Попробуйте другое слово или сбросьте фильтр.	Nothing found. Try another word or clear the filter.
 Заминка	Cool-down
 5–10 минут после последнего подхода	5–10 minutes after the last set
+Пропустить заминку	Skip the cool-down
 Показать шаги	Show steps
 Сделана	Done
 Какие добавки нужны	Which supplements you need
@@ -2347,10 +2351,13 @@ KuwatUp-тренировка-{0}	KuwatUp-workout-{0}
 Упражнение {0} из {1}	Exercise {0} of {1}
 Ещё	More
 Разминка не сделана	Warm-up not done
+Вернуть разминку	Bring the warm-up back
+Вернуть заминку	Bring the cool-down back
 Заминка не сделана	Cool-down not done
 Отменить тренировку	Cancel workout
 Тренировка в пост: веса держим, 2–3 повтора в запасе, кардио спокойное. Голова кружится — остановитесь.	Working out while fasting: keep the same weights, 2–3 reps in reserve, easy cardio. If you feel dizzy, stop.
 Дальше	Up next
+Пропущено	Skipped
 Завершить тренировку	Finish workout
 Завершить тренировку?	Finish the workout?
 Неотмеченные подходы ({0}) не сохранятся. Сделанные останутся в истории.	Unmarked sets ({0}) won't be saved. Completed ones will stay in history.
@@ -2365,16 +2372,18 @@ KuwatUp-тренировка-{0}	KuwatUp-workout-{0}
 Сигнал об отдыхе может опоздать при погашенном экране.	The rest alert may be late when the screen is off.
 Уведомления выключены: сигнал об отдыхе не придёт в фоне.	Notifications are off: the rest alert won't arrive in the background.
 Настроить	Set up
+Осталось завершить тренировку	Just finish the workout
 Завершите тренировку, чтобы она попала в историю и прогресс.	Finish the workout so it goes into your history and progress.
  Заминка будет и на следующем экране.	 The cool-down will be on the next screen too.
+Пропустить разминку	Skip the warm-up
 сделано {0} из {1}	{0} of {1} done
 Перейти к упражнению	Go to exercise
+Вернуть упражнение	Bring the exercise back
 Раскрыть подходы	Show sets
 Как прошло: {0}. Изменить	How it went: {0}. Edit
 {0}, выбрано	{0}, selected
 Как прошло: {0}	How it went: {0}
 Техника упражнения	Exercise technique
-Действия с упражнением	Exercise actions
 Подводящие подходы: {0}	Warm-up sets: {0}
 натяжение резинки, если указано	band resistance, if marked
 дополнительный вес	added weight
@@ -2382,6 +2391,9 @@ KuwatUp-тренировка-{0}	KuwatUp-workout-{0}
 Подход {0} сделан	Set {0} done
 Завершить упражнение	Finish exercise
 Ещё подход	One more set
+Действия с упражнением	Exercise actions
+Пропустить оставшиеся подходы	Skip the remaining sets
+Пропустить	Skip
 Прогресс упражнения	Exercise progress
 Убрать последний подход	Remove last set
 Убрать упражнение	Remove exercise

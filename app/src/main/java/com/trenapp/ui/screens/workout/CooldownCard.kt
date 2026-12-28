@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.trenapp.data.model.Muscle
 import com.trenapp.domain.Cooldown
+import com.trenapp.ui.components.QuietLink
 import com.trenapp.ui.components.SoftCard
 import com.trenapp.ui.components.TonalButton
 import com.trenapp.ui.theme.Palette
@@ -57,6 +59,7 @@ fun CooldownCard(
     done: Boolean,
     expandWhen: Boolean,
     onDone: () -> Unit,
+    onSkip: () -> Unit,
     modifier: Modifier = Modifier,
     home: Boolean = false,
 ) {
@@ -67,15 +70,21 @@ fun CooldownCard(
         StepHeader(t("Заминка"), t("5–10 минут после последнего подхода"), expanded, { expanded = !expanded }, onDone)
         if (expanded) {
             Spacer(Modifier.height(6.dp))
-            Cooldown.steps(load, home).forEachIndexed { i, step ->
-                Row(Modifier.padding(top = 6.dp)) {
-                    Text("${i + 1}", style = MaterialTheme.typography.bodySmall, color = Palette.TextHint, modifier = Modifier.width(20.dp))
-                    Text(step, style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
-                }
-            }
-            Spacer(Modifier.height(14.dp))
+            StepList(Cooldown.steps(load, home), t("Пропустить заминку"), onSkip)
         }
     }
+}
+
+/** Шаги разминки или заминки и тихая ссылка под ними для тех, кто сегодня без неё. */
+@Composable
+internal fun StepList(steps: List<String>, skip: String, onSkip: () -> Unit) {
+    steps.forEachIndexed { i, step ->
+        Row(Modifier.padding(top = 6.dp)) {
+            Text("${i + 1}", style = MaterialTheme.typography.bodySmall, color = Palette.TextHint, modifier = Modifier.width(20.dp))
+            Text(step, style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
+        }
+    }
+    QuietLink(skip, onSkip, Modifier.padding(top = 4.dp, bottom = 6.dp).offset(x = (-6).dp))
 }
 
 /** Разминка и заминка: строка, которая раскрывает шаги, и рядом «Сделана». */

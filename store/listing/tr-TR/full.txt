@@ -13,7 +13,7 @@ SONUÇLAR
 Figür hangi kasların çalıştığını gösterir. Geçmiş, takvim, rekorlar, kuvvet seviyesi, aylık hedef ve paylaşabileceğiniz bir resim.
 
 BESLENME
-Hedefinize göre kalori, protein, yağ, karbonhidrat, lif ve su. Kaydettiğiniz besinlerden vitamin, mineral ve omega-3. “Ne yesem” sekmesi günün kalanına göre öğün önerir. Kendi besinlerinizi elle ya da yapay zekâ sohbeti için hazır şablonla ekleyebilirsiniz.
+Hedefinize göre kalori, protein, yağ, karbonhidrat, lif ve su. Kaydettiğiniz besinlerden vitamin, mineral ve omega-3. Kendi besinlerinizi elle ya da yapay zekâ sohbeti için hazır şablonla ekleyebilirsiniz.
 
 VÜCUT
 Haftalık ortalamalı kilo grafiği, mezura ölçüleri ve basit bir değerlendirme: bel boy oranı, tahmini yağ oranı ve VKİ.

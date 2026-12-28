@@ -119,6 +119,8 @@ class TrenApp : Application() {
         com.trenapp.i18n.I18n.load(this)
         com.trenapp.ui.theme.Look.load(this)
         container = AppContainer(this, appScope)
+        // Сразу, а не с первой тренировкой: иначе до неё в настройках телефона этой категории нет.
+        com.trenapp.domain.WorkoutLive.ensureChannel(this)
         appScope.launch {
             container.exercisesSeeded.join()
             if (BuildConfig.ACHIEVEMENTS) container.motivation.baselineAchievements()
@@ -128,6 +130,8 @@ class TrenApp : Application() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         com.trenapp.i18n.I18n.load(this, newConfig)
+        container.signals.createChannels()
+        com.trenapp.domain.WorkoutLive.ensureChannel(this)
         com.trenapp.ui.theme.Look.follow(newConfig)
     }
 

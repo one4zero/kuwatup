@@ -121,7 +121,10 @@ data class WorkoutSessionEntity(
     @ColumnInfo(defaultValue = "0") val cooldownDone: Boolean = false,
     /** Тренировка началась в часы поста (между рассветом и закатом в день поста). */
     @ColumnInfo(defaultValue = "0") val fasting: Boolean = false,
-    /** Номера упражнений через запятую, которые человек сам завершил кнопкой. */
+    /**
+     * Номера упражнений через запятую, которые человек сам завершил или пропустил. Рядом с ними стоят отметки
+     * [SKIP_WARMUP] и [SKIP_COOLDOWN]: прежние версии их просто не замечают.
+     */
     @ColumnInfo(defaultValue = "") val closedExercises: String = "",
     /** Занимались дома: снаряды там другие, и веса из зала по ним не считают. */
     @ColumnInfo(defaultValue = "0") val home: Boolean = false,
@@ -130,6 +133,21 @@ data class WorkoutSessionEntity(
 ) {
     val title: String get() = tr(ruTitle)
     val closedOrders: Set<Int> get() = closedExercises.split(',').mapNotNull { it.toIntOrNull() }.toSet()
+    val warmupSkipped: Boolean get() = SKIP_WARMUP in marks
+    val cooldownSkipped: Boolean get() = SKIP_COOLDOWN in marks
+    private val marks: Set<String> get() = closedExercises.split(',').filter { it == SKIP_WARMUP || it == SKIP_COOLDOWN }.toSet()
+
+    /** Те же отметки о пропусках и новые номера. */
+    fun closedText(orders: Set<Int>): String = (orders.sorted().map { it.toString() } + marks.sorted()).joinToString(",")
+
+    /** Отметить или снять пропуск разминки или заминки. */
+    fun withSkip(mark: String, on: Boolean): WorkoutSessionEntity =
+        copy(closedExercises = (closedOrders.sorted().map { it.toString() } + (if (on) marks + mark else marks - mark).sorted()).joinToString(","))
+
+    companion object {
+        const val SKIP_WARMUP = "w"
+        const val SKIP_COOLDOWN = "c"
+    }
 }
 
 @Entity(

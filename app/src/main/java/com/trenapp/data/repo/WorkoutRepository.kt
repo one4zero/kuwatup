@@ -52,7 +52,7 @@ data class WorkoutExercise(
     val repsMin: Int,
     val repsMax: Int,
     val restSec: Int,
-    /** Нажали «Завершить упражнение». */
+    /** Нажали «Завершить упражнение» или «Пропустить». */
     val closed: Boolean = false,
 ) {
     /** Все подходы отмечены (или лишние убраны кнопкой «Завершить упражнение»). */
@@ -61,6 +61,9 @@ data class WorkoutExercise(
     /** Сделано и завершено кнопкой: до неё можно добавить ещё подход, поэтому само оно не сворачивается. */
     val isFinished: Boolean get() = closed && isComplete
     val doneSets: Int get() = sets.count { it.isDone }
+
+    /** Пропущено: ни одного подхода не сделали и делать не собираются. Вернуться к нему можно в любой момент. */
+    val isSkipped: Boolean get() = closed && sets.isNotEmpty() && sets.none { it.isDone }
 
     /** Когда отметили первый подход; null — ещё не начинали. */
     val startedAt: Long? get() = sets.mapNotNull { if (it.isDone) it.completedAt else null }.minOrNull()
@@ -71,22 +74,35 @@ data class ActiveWorkout(
     val exercises: List<WorkoutExercise>,
     /** Где и с чем занимаются. */
     val setup: Setup = Setup(),
+    /** Номер упражнения, которое сейчас открыто на экране тренировки. */
+    val focus: Int? = null,
 ) {
+    /** Всё, кроме пропущенного: по этим упражнениям и считаем, сколько сделано и сколько осталось. */
+    val active: List<WorkoutExercise> get() = exercises.filter { !it.isSkipped }
     val doneSets: Int get() = exercises.sumOf { e -> e.sets.count { it.isDone } }
-    val totalSets: Int get() = exercises.sumOf { it.sets.size }
+    val totalSets: Int get() = active.sumOf { it.sets.size }
     val doneExercises: Int get() = exercises.count { it.isFinished }
 
     /** Все упражнения завершены: осталось завершить саму тренировку. */
-    val allFinished: Boolean get() = exercises.isNotEmpty() && exercises.all { it.isFinished }
+    val allFinished: Boolean get() = active.let { a -> a.isNotEmpty() && a.all { it.isFinished } }
     val isPaused: Boolean get() = session.pausedAt != null
 
-    /** На чём остановились: начатое упражнение, иначе первое несделанное; null — сделаны все. */
-    val current: WorkoutExercise? get() = exercises.filter { !it.isFinished }.let { left -> left.firstOrNull { e -> e.sets.any { it.isDone } } ?: left.firstOrNull() }
+    /** На чём остановились: открытое на экране, иначе начатое, иначе первое несделанное; null — сделаны все. */
+    val current: WorkoutExercise? get() = pick(active.filter { !it.isFinished })
 
-    /** Какое по счёту это упражнение за тренировку: считаем начатые раньше него, а не место в списке. */
+    /** Чей подход следующий. От [current] отличается тем, что все подходы упражнения могут быть уже отмечены. */
+    val upNext: WorkoutExercise? get() = pick(active.filter { !it.isComplete })
+
+    private fun pick(left: List<WorkoutExercise>): WorkoutExercise? =
+        left.firstOrNull { it.order == focus } ?: left.firstOrNull { it.doneSets > 0 } ?: left.firstOrNull()
+
+    /**
+     * Какое по счёту это упражнение за тренировку, а не место в списке: перед ним стоят сделанные и начатые раньше.
+     * К начатому и отложенному вернулись после четырёх других — оно пятое.
+     */
     fun ordinal(we: WorkoutExercise): Int {
         val start = we.startedAt ?: Long.MAX_VALUE
-        return exercises.count { it.order != we.order && (it.startedAt ?: Long.MAX_VALUE) < start } + 1
+        return exercises.count { it.order != we.order && (it.isComplete || (it.startedAt ?: Long.MAX_VALUE) < start) } + 1
     }
 
     /** Поднято за отмеченные подходы, кг. */
@@ -163,7 +179,17 @@ class WorkoutRepository(
     fun finishedBetween(from: Long, to: Long): Flow<List<com.trenapp.data.db.SessionStamp>> =
         dao.observeFinishedBetween(from, to)
 
+    /** Тренировка и номер упражнения, открытого на её экране: по ним уведомление и главная говорят о том же упражнении. */
+    private val focus = MutableStateFlow<Pair<Long, Int>?>(null)
+
+    fun setFocus(sessionId: Long, order: Int?) {
+        focus.value = order?.let { sessionId to it }
+    }
+
     fun observe(sessionId: Long): Flow<ActiveWorkout?> =
+        combine(stored(sessionId), focus) { w, f -> w?.copy(focus = f?.takeIf { it.first == sessionId }?.second) }.distinctUntilChanged()
+
+    private fun stored(sessionId: Long): Flow<ActiveWorkout?> =
         dao.observeSession(sessionId).flatMapLatest { session ->
             if (session == null) {
                 flowOf(null)
@@ -323,7 +349,7 @@ class WorkoutRepository(
             done.forEach { dao.updateSet(it.copy(exerciseOrder = order - 1)) }
             closed = closed + (order - 1)
         }
-        dao.setClosedExercises(sessionId, closed.sorted().joinToString(","))
+        dao.setClosedExercises(sessionId, session.closedText(closed))
 
         val where = conditions(session, profile)
         val plan = ProgramGenerator.plan(e, profile, where.setup)
@@ -493,10 +519,22 @@ class WorkoutRepository(
     }
 
     private suspend fun setClosed(sessionId: Long, order: Int, closed: Boolean) {
-        val now = dao.getSession(sessionId)?.closedOrders ?: return
+        val s = dao.getSession(sessionId) ?: return
+        val now = s.closedOrders
         val next = if (closed) now + order else now - order
-        if (next != now) dao.setClosedExercises(sessionId, next.sorted().joinToString(","))
+        if (next != now) dao.setClosedExercises(sessionId, s.closedText(next))
     }
+
+    /**
+     * «Пропустить»: упражнение уходит из счёта тренировки, но подходы и веса остаются, пока она идёт, —
+     * к нему можно вернуться. Если часть подходов сделана, оно просто заканчивается раньше.
+     */
+    suspend fun skipExercise(sessionId: Long, order: Int) {
+        if (dao.getSets(sessionId).any { it.exerciseOrder == order && it.isDone }) finishExercise(sessionId, order) else setClosed(sessionId, order, true)
+    }
+
+    /** Пропущенное всё-таки делаем. */
+    suspend fun returnExercise(sessionId: Long, order: Int) = setClosed(sessionId, order, false)
 
     /** «Завершить упражнение»: неотмеченные подходы убираются, упражнение уходит в «Сделано». */
     suspend fun finishExercise(sessionId: Long, order: Int) {
@@ -523,12 +561,22 @@ class WorkoutRepository(
 
     suspend fun setWarmupDone(sessionId: Long, done: Boolean) {
         val s = dao.getSession(sessionId) ?: return
-        dao.updateSession(s.copy(warmupDone = done))
+        dao.updateSession(s.copy(warmupDone = done).withSkip(WorkoutSessionEntity.SKIP_WARMUP, false))
+    }
+
+    suspend fun setWarmupSkipped(sessionId: Long, skipped: Boolean) {
+        val s = dao.getSession(sessionId) ?: return
+        dao.updateSession(s.withSkip(WorkoutSessionEntity.SKIP_WARMUP, skipped))
     }
 
     suspend fun setCooldownDone(sessionId: Long, done: Boolean) {
         val s = dao.getSession(sessionId) ?: return
-        dao.updateSession(s.copy(cooldownDone = done))
+        dao.updateSession(s.copy(cooldownDone = done).withSkip(WorkoutSessionEntity.SKIP_COOLDOWN, false))
+    }
+
+    suspend fun setCooldownSkipped(sessionId: Long, skipped: Boolean) {
+        val s = dao.getSession(sessionId) ?: return
+        dao.updateSession(s.withSkip(WorkoutSessionEntity.SKIP_COOLDOWN, skipped))
     }
 
     /** Свои слова о тренировке: их пишут, когда делятся картинкой. */

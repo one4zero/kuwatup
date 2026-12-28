@@ -91,6 +91,7 @@ object Routes {
     const val EXERCISE_PROGRESS = "exercise_progress/{id}"
     const val FASTING = "fasting"
     const val TRAINING_SETTINGS = "training_settings"
+    const val NOTIFICATIONS = "notifications"
     const val PULSE = "pulse"
     const val DATA = "data"
     const val ACCOUNT = "account"
@@ -178,7 +179,7 @@ private fun MainScaffold() {
     var diaryDay by rememberSaveable { mutableStateOf<Long?>(null) }
     // Раздел «Тренировок»: 0 — программа, 1 — упражнения, 2 — история. Хранится здесь, потому что с «Главной» ведут именно к программе.
     var trainingSection by rememberSaveable { mutableIntStateOf(0) }
-    // Раздел «Питания»: 0 — дневник, 1 — что съесть; «Прогресса»: 0 — обзор, 1 — календарь, 2 — советы.
+    // Раздел «Питания»: 0 — дневник; «Прогресса»: 0 — обзор, 1 — календарь, 2 — советы.
     var nutritionSection by rememberSaveable { mutableIntStateOf(0) }
     var progressSection by rememberSaveable { mutableIntStateOf(0) }
     var profileSection by rememberSaveable { mutableIntStateOf(0) }
@@ -463,6 +464,7 @@ private fun MainScaffold() {
                             account = { nav.open(Routes.ACCOUNT) },
                             overview = { nav.open(Routes.OVERVIEW) },
                             training = { nav.open(Routes.TRAINING_SETTINGS) },
+                            notifications = { nav.open(Routes.NOTIFICATIONS) },
                             pulse = { nav.open(Routes.PULSE) },
                             fasting = { nav.open(Routes.FASTING) },
                             data = { nav.open(Routes.DATA) },
@@ -473,6 +475,9 @@ private fun MainScaffold() {
             }
             composable(Routes.TRAINING_SETTINGS) {
                 com.trenapp.ui.screens.profile.TrainingSettingsScreen(onBack = { nav.back() })
+            }
+            composable(Routes.NOTIFICATIONS) {
+                com.trenapp.ui.screens.profile.NotificationSettingsScreen(onBack = { nav.back() })
             }
             composable(Routes.PULSE) {
                 com.trenapp.ui.screens.profile.PulseScreen(onBack = { nav.back() })

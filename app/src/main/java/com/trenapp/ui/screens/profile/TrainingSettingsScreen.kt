@@ -7,17 +7,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,9 +28,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trenapp.domain.WorkoutLive
 import com.trenapp.ui.appContainer
 import com.trenapp.ui.components.Hairline
+import com.trenapp.ui.components.ListRow
 import com.trenapp.ui.components.SegmentedPills
 import com.trenapp.ui.components.AppSwitch
-import com.trenapp.ui.components.wideClick
 import com.trenapp.ui.theme.Palette
 import kotlinx.coroutines.launch
 
@@ -42,66 +38,91 @@ private val restOptions = listOf(60, 90, 120, 180)
 
 internal fun restLabel(sec: Int) = if (sec % 60 == 0) t("{0} мин", sec / 60) else "${sec / 60}:${"%02d".format(sec % 60)}"
 
-/** Всё, что касается хода тренировки: сигналы, отдых, что видно вне приложения. */
+/** Отдых и таймер у камеры. Сигналы и значок — в «Уведомлениях». */
 @Composable
 fun TrainingSettingsScreen(onBack: () -> Unit) {
     val store = appContainer().profileStore
     val status = rememberSignalStatus()
-    val signals by store.signals.collectAsStateWithLifecycle(initialValue = null)
     val profile by store.profile.collectAsStateWithLifecycle(initialValue = null)
     val capsule by store.capsuleOn.collectAsStateWithLifecycle(initialValue = null)
-    val liveIcon by store.liveIconOn.collectAsStateWithLifecycle(initialValue = null)
     SubScreen(t("Тренировка"), onBack) {
         // Пока настройки читаются, ничего не рисуем: иначе выключатели мелькнули бы не в том положении.
         val s = status ?: return@SubScreen
-        val on = signals ?: return@SubScreen
         val p = profile ?: return@SubScreen
         val c = capsule ?: return@SubScreen
-        val icon = liveIcon ?: return@SubScreen
-        item { SignalsBlock(s, on) }
         item { RestBlock(p.restTimerSec) }
-        item { OutsideBlock(s, c, icon) }
+        item { CapsuleBlock(s, c) }
+    }
+}
+
+/** Всё об уведомлениях в одном месте: сигналы, значок, разрешения и вход в настройки телефона. */
+@Composable
+fun NotificationSettingsScreen(onBack: () -> Unit) {
+    val store = appContainer().profileStore
+    val status = rememberSignalStatus()
+    val signals by store.signals.collectAsStateWithLifecycle(initialValue = null)
+    val liveIcon by store.liveIconOn.collectAsStateWithLifecycle(initialValue = null)
+    // Что-то мешало при входе — разрешения сверху. Порядок до выхода не меняем: иначе раздел уехал бы из-под пальца.
+    var troubled by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(status != null) { if (troubled == null && status != null) troubled = !status.essentialOk }
+    SubScreen(t("Уведомления"), onBack) {
+        val s = status ?: return@SubScreen
+        val on = signals ?: return@SubScreen
+        val icon = liveIcon ?: return@SubScreen
+        val first = troubled ?: return@SubScreen
+        if (first) item(key = "allow") { AllowBlock(s, band = true) }
+        item(key = "signals") { SignalsBlock(on, band = !first) }
+        item(key = "live") { LiveBlock(icon, band = first) }
+        if (!first) item(key = "allow") { AllowBlock(s, band = true) }
     }
 }
 
 /** Звук и вибрация в конце отдыха и когда вышло время планки. */
 @Composable
-private fun SignalsBlock(status: SignalStatus, signals: Pair<Boolean, Boolean>) {
+private fun SignalsBlock(signals: Pair<Boolean, Boolean>, band: Boolean) {
     val container = appContainer()
     val scope = rememberCoroutineScope()
 
-    SettingsBlock(t("Сигналы"), t("Конец отдыха и времени планки, даже если приложение свёрнуто или экран погашен."), band = true) {
+    SettingsBlock(t("Сигналы"), t("Конец отдыха и времени планки, даже если приложение свёрнуто или экран погашен."), band) {
         SwitchRow(t("Звук"), t("Короткий сигнал, за 10 секунд тихий"), signals.first) { on -> scope.launch { container.profileStore.setSound(on) } }
         Hairline()
         SwitchRow(t("Вибрация"), null, signals.second) { on -> scope.launch { container.profileStore.setVibration(on) } }
-        Hairline()
-        // Когда всё нужное включено, список свёрнут в одну строку.
-        var open by rememberSaveable { mutableStateOf<Boolean?>(null) }
-        val expanded = open ?: !status.essentialOk
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .wideClick(label = if (expanded) t("Свернуть") else t("Развернуть")) { open = !expanded }
-                .heightIn(min = 56.dp)
-                .padding(vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(t("Чтобы сигнал точно пришёл"), style = MaterialTheme.typography.titleMedium, color = Palette.Ivory)
-                Text(
-                    if (status.essentialOk) t("Всё нужное включено") else t("Есть что включить"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (status.essentialOk) Palette.TextSecondary else Palette.Fat,
-                )
+    }
+}
+
+/** Уведомление идущей тренировки: со значком в строке состояния или только в шторке. */
+@Composable
+private fun LiveBlock(liveIcon: Boolean, band: Boolean) {
+    val container = appContainer()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    SettingsBlock(t("Пока идёт тренировка"), null, band) {
+        SwitchRow(
+            t("Значок в строке состояния"),
+            if (liveIcon) t("Виден слева вверху, пока идёт тренировка") else t("Тренировка только в шторке, одной строкой"),
+            liveIcon,
+        ) { on ->
+            scope.launch {
+                container.profileStore.setLiveIcon(on)
+                WorkoutLive.refresh(context)
             }
-            Icon(
-                if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                contentDescription = null,
-                tint = Palette.TextHint,
-                modifier = Modifier.size(20.dp),
-            )
         }
-        if (expanded) SignalChecklist(status, overlayRow = false)
+    }
+}
+
+/** Разрешения с состоянием каждого и вход в системные настройки уведомлений. */
+@Composable
+private fun AllowBlock(status: SignalStatus, band: Boolean) {
+    val context = LocalContext.current
+    SettingsBlock(t("Чтобы сигнал точно пришёл"), if (status.essentialOk) t("Всё нужное включено") else t("Есть что включить"), band) {
+        SignalChecklist(status, overlayRow = false)
+        Hairline()
+        ListRow(
+            title = t("Настройки уведомлений в телефоне"),
+            subtitle = t("Категории, звук и экран блокировки"),
+            onClick = { context.openNotificationSettings() },
+        )
     }
 }
 
@@ -119,9 +140,9 @@ private fun RestBlock(restSec: Int) {
     }
 }
 
-/** Что видно, пока идёт тренировка, а открыто другое приложение. */
+/** Таймер у камеры, пока открыто другое приложение. */
 @Composable
-private fun OutsideBlock(status: SignalStatus, capsule: Boolean, liveIcon: Boolean) {
+private fun CapsuleBlock(status: SignalStatus, capsule: Boolean) {
     val container = appContainer()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -144,17 +165,6 @@ private fun OutsideBlock(status: SignalStatus, capsule: Boolean, liveIcon: Boole
                 color = Palette.TextHint,
                 modifier = Modifier.padding(end = 56.dp, bottom = 10.dp),
             )
-        }
-        Hairline()
-        SwitchRow(
-            t("Значок в строке состояния"),
-            if (liveIcon) t("Виден слева вверху, пока идёт тренировка") else t("Тренировка только в шторке, одной строкой"),
-            liveIcon,
-        ) { on ->
-            scope.launch {
-                container.profileStore.setLiveIcon(on)
-                WorkoutLive.refresh(context)
-            }
         }
     }
 }

@@ -138,10 +138,10 @@ fun rememberMealPlan(day: Long): MealPlan {
     }
 }
 
-/** «Питание» из четырёх разделов: дневник, что съесть под остаток нормы, витамины с минералами и все продукты. */
+/** «Питание» по разделам: дневник, витамины с минералами и все продукты. «Что съесть» под остаток нормы — когда включено. */
 @Composable
 fun NutritionScreen(
-    /** 0 — дневник, 1 — что съесть, 2 — нутриенты, 3 — продукты. */
+    /** Номер вкладки по порядку, 0 — дневник. */
     section: Int,
     onSection: (Int) -> Unit,
     onAddFood: (MealType, Long) -> Unit,
@@ -160,8 +160,11 @@ fun NutritionScreen(
         if (day == knownToday) day = today
         knownToday = today
     }
-    com.trenapp.ui.components.SectionPages(listOf(t("Дневник"), t("Что съесть"), t("Нутриенты"), t("Продукты")), section, onSection) { page ->
-        when (page) {
+    val advice = com.trenapp.BuildConfig.FOOD_ADVICE
+    val tabs = if (advice) listOf(t("Дневник"), t("Что съесть"), t("Нутриенты"), t("Продукты")) else listOf(t("Дневник"), t("Нутриенты"), t("Продукты"))
+    // После обновления система могла вернуть вкладку, которой больше нет.
+    com.trenapp.ui.components.SectionPages(tabs, section.coerceAtMost(tabs.lastIndex), onSection) { page ->
+        when (if (advice || page == 0) page else page + 1) {
             0 -> Diary(day, { day = it }, clock, onAddFood, onOpenFasting, openDay, onDayShown)
             1 -> FoodAdvicePage()
             2 -> NutrientsPage(day, today) { day = it }

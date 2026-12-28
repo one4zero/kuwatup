@@ -13,7 +13,6 @@ import com.trenapp.ui.components.Slab
 import com.trenapp.ui.components.DrawingRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -275,7 +274,7 @@ fun WorkoutScreen(
                 val pulse = container.pulse
                 container.appScope.launch { pulse.record(set.copy(isDone = true, completedAt = System.currentTimeMillis(), durationSec = sec ?: set.durationSec)) }
             }
-            val left = current.exercises.flatMap { e -> e.sets.filter { !it.isDone && it.id != set.id }.map { e to it } }
+            val left = current.active.flatMap { e -> e.sets.filter { !it.isDone && it.id != set.id }.map { e to it } }
             if (left.isEmpty() || we.exercise.trackType == TrackType.CARDIO) return@launch
             val next = left.firstOrNull { it.first.order == we.order } ?: left.first()
             // Ноль — это «без отдыха»: таймер не запустится.
@@ -319,6 +318,22 @@ fun WorkoutScreen(
         if (timer.stopwatch.value?.setId == set.id) stopWatch(we, set)
         // Следующая кнопка встаёт на то же место: двойное нажатие не должно её задеть.
         once {}
+    }
+
+    /** Перешли к другому упражнению: оно на экране, и сигнал об отдыхе назовёт его. */
+    fun open(we: WorkoutExercise) {
+        chosen = we.order
+        // Выбрали упражнение вместо разминки: сразу к нему.
+        warmupSkipped = true
+        if (!we.isComplete) timer.aimAt(we.exercise.name)
+    }
+
+    /** «Пропустить»: упражнение уходит вниз, в «Пропущено», на экран встаёт следующее. */
+    fun skip(we: WorkoutExercise) {
+        if (we.sets.any { it.id == timer.stopwatch.value?.setId }) timer.cancelStopwatch()
+        if (chosen == we.order) chosen = null
+        w?.copy(exercises = w.exercises.filter { it.order != we.order })?.upNext?.let { timer.aimAt(it.exercise.name) }
+        scope.launch { repo.skipExercise(sessionId, we.order) }
     }
 
     /** «Завершить упражнение», пока идёт секундомер: этот подход тоже сделан. */
@@ -391,11 +406,14 @@ fun WorkoutScreen(
             .imePadding(),
     ) {
         val done = w?.exercises.orEmpty().filter { it.isFinished }
-        val todo = w?.exercises.orEmpty().filter { !it.isFinished }
+        val skipped = w?.exercises.orEmpty().filter { it.isSkipped }
+        val todo = w?.active.orEmpty().filter { !it.isFinished }
         // На экране крупно одно упражнение: выбранное, иначе начатое, иначе первое несделанное.
         // Тренировка начинается с разминки: пока она на экране, упражнения ждут в «Дальше».
-        val warmupStage = w != null && !w.session.warmupDone && !warmupSkipped && w.doneSets == 0
+        val warmupStage = w != null && !w.session.warmupDone && !w.session.warmupSkipped && !warmupSkipped && w.doneSets == 0
         val current = if (warmupStage) null else todo.firstOrNull { it.order == chosen } ?: todo.firstOrNull { it.doneSets > 0 } ?: todo.firstOrNull()
+        // Уведомление и главная говорят о том же упражнении, что стоит на экране.
+        LaunchedEffect(sessionId, current?.order) { repo.setFocus(sessionId, current?.order) }
         KeepScreenOn(
             paused = w?.isPaused == true,
             long = stopwatch != null || current?.exercise?.trackType == TrackType.CARDIO,
@@ -413,7 +431,7 @@ fun WorkoutScreen(
                     WorkoutHeader(
                         when {
                             warmupStage -> t("Разминка")
-                            current != null -> t("Упражнение {0} из {1}", w.ordinal(current), w.exercises.size)
+                            current != null -> t("Упражнение {0} из {1}", w.ordinal(current), w.active.size)
                             else -> w.session.title
                         },
                         w,
@@ -434,22 +452,18 @@ fun WorkoutScreen(
                     IconButton(onClick = { menu = true }) {
                         Icon(Icons.Rounded.MoreVert, contentDescription = t("Ещё"), tint = Palette.Ivory)
                     }
-                    // Действия с упражнением на экране и с тренировкой стоят в одном меню: вторых точек рядом нет.
-                    ExerciseMenu(
-                        we = current,
-                        expanded = menu,
-                        onDismiss = { menu = false },
-                        onTechnique = { current?.let { onOpenExercise(it.exercise.id) } },
-                        onProgress = { current?.let { onOpenProgress(it.exercise.id) } },
-                        onRemoveLastSet = { current?.sets?.lastOrNull()?.let { s -> scope.launch { repo.removeSet(s.id) } } },
-                        onRemoveExercise = { current?.let { c -> scope.launch { repo.removeExercise(sessionId, c.order) } } },
-                        onReplace = { current?.let { onReplaceExercise(it.order, it.exercise.id) } },
-                    ) {
-                        if (current != null) HorizontalDivider(color = Palette.CardHighest)
-                        if (w?.session?.warmupDone == true) {
+                    // Здесь только то, что относится ко всей тренировке: у каждого упражнения точки свои.
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Palette.CardHigh) {
+                        if (w?.session?.warmupDone == true || w?.session?.warmupSkipped == true) {
                             DropdownMenuItem(
-                                text = { Text(t("Разминка не сделана")) },
+                                text = { Text(if (w.session.warmupDone) t("Разминка не сделана") else t("Вернуть разминку")) },
                                 onClick = { menu = false; warmupSkipped = false; scope.launch { repo.setWarmupDone(sessionId, false) } },
+                            )
+                        }
+                        if (w?.session?.cooldownSkipped == true) {
+                            DropdownMenuItem(
+                                text = { Text(t("Вернуть заминку")) },
+                                onClick = { menu = false; scope.launch { repo.setCooldownSkipped(sessionId, false) } },
                             )
                         }
                         if (w?.session?.cooldownDone == true) {
@@ -506,7 +520,7 @@ fun WorkoutScreen(
             ),
         ) {
             if (w.allFinished) {
-                item(key = "all_done") { AllDoneCard(w.session.cooldownDone, { requestFinish() }, Modifier.animateItem()) }
+                item(key = "all_done") { AllDoneCard(skipped.isNotEmpty(), w.session.cooldownDone || w.session.cooldownSkipped, { requestFinish() }, Modifier.animateItem()) }
             }
             if (signals) {
                 item(key = "signals") {
@@ -535,7 +549,7 @@ fun WorkoutScreen(
                     WarmupStage(
                         home = w.setup.home,
                         onDone = { scope.launch { repo.setWarmupDone(sessionId, true) } },
-                        onSkip = { warmupSkipped = true },
+                        onSkip = { warmupSkipped = true; scope.launch { repo.setWarmupSkipped(sessionId, true) } },
                         modifier = Modifier.animateItem(),
                     )
                 }
@@ -564,6 +578,7 @@ fun WorkoutScreen(
                         onProgress = { onOpenProgress(current.exercise.id) },
                         onRemoveExercise = { scope.launch { repo.removeExercise(sessionId, current.order) } },
                         onReplace = { onReplaceExercise(current.order, current.exercise.id) },
+                        onSkip = { skip(current) },
                         onFinishExercise = { once { finishExercise(current) } },
                         onCloseSet = { closeSet(current, it) },
                         onLeaveSet = { dropWatch(current) },
@@ -585,11 +600,29 @@ fun WorkoutScreen(
                         i > 0,
                         {
                             current?.let { dropWatch(it) }
-                            chosen = we.order
-                            // Выбрали упражнение вместо разминки: сразу к нему.
-                            warmupSkipped = true
+                            open(we)
                         },
                         Modifier.animateItem().cardRow(i == 0, i == later.lastIndex),
+                        onTechnique = { onOpenExercise(we.exercise.id) },
+                        onProgress = { onOpenProgress(we.exercise.id) },
+                        onRemove = { scope.launch { repo.removeExercise(sessionId, we.order) } },
+                        onReplace = { onReplaceExercise(we.order, we.exercise.id) },
+                        onSkip = { skip(we) },
+                    )
+                }
+            }
+            if (skipped.isNotEmpty()) {
+                item(key = "skipped_title") { GroupTitle(t("Пропущено"), Modifier.animateItem()) }
+                itemsIndexed(skipped, key = { _, it -> "e${it.order}" }) { i, we ->
+                    SkippedRow(
+                        we,
+                        i > 0,
+                        {
+                            current?.let { dropWatch(it) }
+                            open(we)
+                            scope.launch { repo.returnExercise(sessionId, we.order) }
+                        },
+                        Modifier.animateItem().cardRow(i == 0, i == skipped.lastIndex),
                     )
                 }
             }
@@ -650,20 +683,28 @@ fun WorkoutScreen(
                     }
                 }
             }
-            if (!w.session.warmupDone && !warmupStage) {
-                item(key = "warmup") { WarmupCard(w.setup.home, { scope.launch { repo.setWarmupDone(sessionId, true) } }, Modifier.animateItem()) }
+            if (!w.session.warmupDone && !w.session.warmupSkipped && !warmupStage) {
+                item(key = "warmup") {
+                    WarmupCard(
+                        w.setup.home,
+                        onDone = { scope.launch { repo.setWarmupDone(sessionId, true) } },
+                        onSkip = { scope.launch { repo.setWarmupSkipped(sessionId, true) } },
+                        modifier = Modifier.animateItem(),
+                    )
+                }
             }
-            if (!w.session.cooldownDone) {
+            if (!w.session.cooldownDone && !w.session.cooldownSkipped) {
                 item(key = "cooldown") {
                     CooldownCard(
                         load = Cooldown.load(
-                            w.exercises.map { we ->
+                            w.active.map { we ->
                                 Triple(we.exercise.primary, we.exercise.secondary, if (w.doneSets > 0) we.doneSets else we.sets.size)
                             },
                         ),
                         done = false,
                         expandWhen = allDone,
                         onDone = { scope.launch { repo.setCooldownDone(sessionId, true) } },
+                        onSkip = { scope.launch { repo.setCooldownSkipped(sessionId, true) } },
                         modifier = Modifier.animateItem(),
                         home = w.setup.home,
                     )
@@ -824,7 +865,7 @@ private fun SignalWarning(notifications: Boolean, onSetup: () -> Unit, onHide: (
  * не ушёл с отмеченными подходами и незавершённой тренировкой.
  */
 @Composable
-private fun AllDoneCard(cooldownDone: Boolean, onFinish: () -> Unit, modifier: Modifier = Modifier) {
+private fun AllDoneCard(partly: Boolean, cooldownDone: Boolean, onFinish: () -> Unit, modifier: Modifier = Modifier) {
     val pulse = remember { androidx.compose.animation.core.Animatable(1f) }
     LaunchedEffect(Unit) {
         delay(600)
@@ -834,7 +875,7 @@ private fun AllDoneCard(cooldownDone: Boolean, onFinish: () -> Unit, modifier: M
         }
     }
     Block(modifier, bottom = 22.dp) {
-        FitTitle(t("Все упражнения сделаны"), MaterialTheme.typography.displaySmall, Modifier.fillMaxWidth(), maxLines = 2)
+        FitTitle(if (partly) t("Осталось завершить тренировку") else t("Все упражнения сделаны"), MaterialTheme.typography.displaySmall, Modifier.fillMaxWidth(), maxLines = 2)
         Spacer(Modifier.height(4.dp))
         Text(
             t("Завершите тренировку, чтобы она попала в историю и прогресс.") +
@@ -860,25 +901,29 @@ private fun GroupTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun WarmupCard(home: Boolean, onDone: () -> Unit, modifier: Modifier = Modifier) {
+private fun WarmupCard(home: Boolean, onDone: () -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     SoftCard(modifier, padding = PaddingValues(0.dp), animated = true) {
         StepHeader(t("Разминка"), Warmup.note(home), expanded, { expanded = !expanded }, onDone)
         if (expanded) {
-            Warmup.steps(home).forEachIndexed { i, step ->
-                Row(Modifier.padding(top = 6.dp)) {
-                    Text("${i + 1}", style = MaterialTheme.typography.bodySmall, color = Palette.TextHint, modifier = Modifier.width(20.dp))
-                    Text(step, style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
-                }
-            }
-            Spacer(Modifier.height(14.dp))
+            StepList(Warmup.steps(home), t("Пропустить разминку"), onSkip)
         }
     }
 }
 
-/** Упражнение впереди: по нажатию становится текущим. */
+/** Упражнение впереди: по нажатию становится текущим, заменить или пропустить его можно не открывая. */
 @Composable
-private fun LaterRow(we: WorkoutExercise, line: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) = DrawingRow(
+private fun LaterRow(
+    we: WorkoutExercise,
+    line: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onTechnique: () -> Unit,
+    onProgress: () -> Unit,
+    onRemove: () -> Unit,
+    onReplace: () -> Unit,
+    onSkip: () -> Unit,
+) = DrawingRow(
     frames = appContainer().exerciseImages.frames(we.exercise.id),
     title = we.exercise.name,
     note = if (we.doneSets > 0) t("сделано {0} из {1}", we.doneSets, we.sets.size) else planText(we).substringBefore(","),
@@ -886,7 +931,25 @@ private fun LaterRow(we: WorkoutExercise, line: Boolean, onClick: () -> Unit, mo
     line = line,
     label = t("Перейти к упражнению"),
     onClick = onClick,
+    trailing = {
+        ExerciseDots(we, onTechnique, onProgress, onRemoveLastSet = null, onRemove, onReplace, onSkip, Modifier.offset(x = 8.dp))
+    },
 )
+
+/** Пропущенное упражнение: по нажатию снова становится текущим. */
+@Composable
+private fun SkippedRow(we: WorkoutExercise, line: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        if (line) Hairline()
+        Row(
+            Modifier.fillMaxWidth().wideClick(label = t("Вернуть упражнение"), onClick = onClick).heightIn(min = 56.dp).padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(we.exercise.name, style = MaterialTheme.typography.titleSmall, color = Palette.TextSecondary, modifier = Modifier.weight(1f))
+            Text(t("Вернуть"), style = MaterialTheme.typography.labelLarge, color = Palette.Ivory, modifier = Modifier.padding(start = 12.dp))
+        }
+    }
+}
 
 /**
  * Сделанное упражнение одной строкой; по нажатию раскрывается, чтобы поправить подходы.
@@ -1007,6 +1070,7 @@ private fun ExerciseBlock(
     onRemoveExercise: () -> Unit,
     /** null — заменять уже нечего. */
     onReplace: (() -> Unit)? = null,
+    onSkip: (() -> Unit)? = null,
     /** null — упражнение уже завершено. */
     onFinishExercise: (() -> Unit)?,
     /** «Готово» после правки. */
@@ -1025,7 +1089,6 @@ private fun ExerciseBlock(
     modifier: Modifier = Modifier,
 ) {
     val container = appContainer()
-    var menu by remember { mutableStateOf(false) }
     // Подход, который открыли сами; null — первый несделанный.
     var picked by rememberSaveable(we.order) { mutableStateOf<Long?>(null) }
     val active = we.sets.firstOrNull { it.id == picked } ?: we.sets.firstOrNull { !it.isDone }
@@ -1040,7 +1103,7 @@ private fun ExerciseBlock(
     frame {
         if (!main && line) Hairline()
         Row(Modifier.padding(top = 8.dp)) {
-            Column(Modifier.weight(1f).align(Alignment.CenterVertically).padding(bottom = if (main) 18.dp else 4.dp)) {
+            Column(Modifier.weight(1f).align(if (main) Alignment.Top else Alignment.CenterVertically).padding(top = if (main) 6.dp else 0.dp, bottom = if (main) 18.dp else 4.dp)) {
                 FitTitle(
                     we.exercise.name,
                     if (main) Figure.small else MaterialTheme.typography.titleLarge,
@@ -1054,29 +1117,26 @@ private fun ExerciseBlock(
                 )
             }
             Spacer(Modifier.width(12.dp))
-            // У текущего упражнения рисунок стоит на полосе, как на полу.
-            ExerciseDrawing(
-                container.exerciseImages.frames(we.exercise.id),
-                Modifier
-                    .align(Alignment.Bottom)
-                    .size(if (main) DpSize(122.dp, 103.dp) else DpSize(72.dp, 54.dp))
-                    .clip(ControlShape)
-                    .clickable(role = Role.Button, onClick = onTechnique)
-                    .semantics { contentDescription = t("Техника упражнения") },
-                alignment = Alignment.BottomEnd,
-                fit = if (main) null else DpSize(84.dp, 62.dp),
-            )
+            Column(Modifier.align(Alignment.Bottom), horizontalAlignment = Alignment.End) {
+                if (main) ExerciseDots(we, onTechnique, onProgress, onRemoveLastSet, onRemoveExercise, onReplace, onSkip, Modifier.offset(x = 10.dp))
+                // У текущего упражнения рисунок стоит на полосе, как на полу.
+                ExerciseDrawing(
+                    container.exerciseImages.frames(we.exercise.id),
+                    Modifier
+                        .size(if (main) DpSize(122.dp, 103.dp) else DpSize(72.dp, 54.dp))
+                        .clip(ControlShape)
+                        .clickable(role = Role.Button, onClick = onTechnique)
+                        .semantics { contentDescription = t("Техника упражнения") },
+                    alignment = Alignment.BottomEnd,
+                    fit = if (main) null else DpSize(84.dp, 62.dp),
+                )
+            }
         }
         if (!main) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 QuietLink(t("Свернуть"), { onCollapse?.invoke() }, Modifier.offset(x = (-6).dp), color = Palette.Ivory)
                 Spacer(Modifier.weight(1f))
-                Box {
-                    IconButton(onClick = { menu = true }) {
-                        Icon(Icons.Rounded.MoreHoriz, contentDescription = t("Действия с упражнением"), tint = Palette.TextSecondary)
-                    }
-                    ExerciseMenu(we, menu, { menu = false }, onTechnique, onProgress, onRemoveLastSet, onRemoveExercise)
-                }
+                ExerciseDots(we, onTechnique, onProgress, onRemoveLastSet, onRemoveExercise)
             }
         }
         val sets: @Composable ColumnScope.() -> Unit = {
@@ -1181,40 +1241,47 @@ internal fun splitHint(hint: String): Pair<String?, String?> {
     return (if (past.endsWith("повт")) "$past." else past) to hint.substring(dot + 2)
 }
 
-/** Меню упражнения вместе с подтверждениями; [extra] — то, что относится ко всей тренировке. */
+/** Три точки у упражнения: меню и его подтверждения. */
 @Composable
-private fun ExerciseMenu(
-    we: WorkoutExercise?,
-    expanded: Boolean,
-    onDismiss: () -> Unit,
+private fun ExerciseDots(
+    we: WorkoutExercise,
     onTechnique: () -> Unit,
     onProgress: () -> Unit,
-    onRemoveLastSet: () -> Unit,
+    /** null — подходов отсюда не видно, убирать их вслепую не предлагаем. */
+    onRemoveLastSet: (() -> Unit)?,
     onRemoveExercise: () -> Unit,
     onReplace: (() -> Unit)? = null,
-    extra: @Composable ColumnScope.() -> Unit = {},
+    onSkip: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
-    var confirmRemove by remember(we?.order) { mutableStateOf(false) }
-    var confirmRemoveSet by remember(we?.order) { mutableStateOf(false) }
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, containerColor = Palette.CardHigh) {
-        if (we != null) {
-            DropdownMenuItem(text = { Text(t("Техника выполнения")) }, onClick = { onDismiss(); onTechnique() })
-            DropdownMenuItem(text = { Text(t("Прогресс упражнения")) }, onClick = { onDismiss(); onProgress() })
-            // Все подходы отмечены: заменять уже нечего, только завершить.
+    var open by remember { mutableStateOf(false) }
+    var confirmRemove by remember(we.order) { mutableStateOf(false) }
+    var confirmRemoveSet by remember(we.order) { mutableStateOf(false) }
+    val close = { open = false }
+    Box(modifier) {
+        IconButton(onClick = { open = true }, Modifier.size(40.dp)) {
+            Icon(Icons.Rounded.MoreHoriz, contentDescription = t("Действия с упражнением"), tint = Palette.TextSecondary)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = close, containerColor = Palette.CardHigh) {
+            // Все подходы отмечены: заменять и пропускать уже нечего, только завершить.
             if (onReplace != null && !we.isComplete) {
-                DropdownMenuItem(text = { Text(t("Заменить упражнение")) }, onClick = { onDismiss(); onReplace() })
+                DropdownMenuItem(text = { Text(t("Заменить")) }, onClick = { close(); onReplace() })
             }
-            if (we.sets.size > 1) {
+            if (onSkip != null && !we.isComplete) {
+                DropdownMenuItem(text = { Text(if (we.doneSets > 0) t("Пропустить оставшиеся подходы") else t("Пропустить")) }, onClick = { close(); onSkip() })
+            }
+            DropdownMenuItem(text = { Text(t("Техника выполнения")) }, onClick = { close(); onTechnique() })
+            DropdownMenuItem(text = { Text(t("Прогресс упражнения")) }, onClick = { close(); onProgress() })
+            if (onRemoveLastSet != null && we.sets.size > 1) {
                 DropdownMenuItem(text = { Text(t("Убрать последний подход")) }, onClick = {
-                    onDismiss()
+                    close()
                     if (we.sets.last().isDone) confirmRemoveSet = true else onRemoveLastSet()
                 })
             }
-            DropdownMenuItem(text = { Text(t("Убрать упражнение")) }, onClick = { onDismiss(); confirmRemove = true })
+            DropdownMenuItem(text = { Text(t("Убрать упражнение")) }, onClick = { close(); confirmRemove = true })
         }
-        extra()
     }
-    if (we != null && confirmRemoveSet) {
+    if (confirmRemoveSet) {
         ConfirmDialog(
             title = t("Убрать последний подход?"),
             text = t("Он уже отмечен: результат удалится из тренировки."),
@@ -1222,12 +1289,12 @@ private fun ExerciseMenu(
             destructive = true,
             onConfirm = {
                 confirmRemoveSet = false
-                onRemoveLastSet()
+                onRemoveLastSet?.invoke()
             },
             onDismiss = { confirmRemoveSet = false },
         )
     }
-    if (we != null && confirmRemove) {
+    if (confirmRemove) {
         ConfirmDialog(
             title = t("Убрать упражнение?"),
             text = if (we.doneSets > 0) {

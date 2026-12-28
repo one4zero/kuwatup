@@ -1904,7 +1904,8 @@ KuwatUp будет хранить на сервере Google в Европе в�
 Опыт	Deneyim
 Активность	Hareketlilik
 Вход через Google: одни записи на всех телефонах	Google ile giriş: tüm telefonlarda aynı kayıtlar
-Отдых {0}, {1}	Dinlenme {0}, {1}
+Отдых {0}	Dinlenme {0}
+Уведомления	Bildirimler
 Пульс	Nabız
 Нет доступа к Bluetooth: датчик не подключится	Bluetooth izni yok: sensör bağlanamaz
 Резервная копия, выгрузка для ИИ и Excel	Yedek, yapay zekâ ve Excel için dışa aktarma
@@ -1983,7 +1984,6 @@ APK и что изменилось, на GitHub	APK ve değişiklikler GitHub'da
 В запуске приложений отключите для KuwatUp автоматическое управление и разрешите работу в фоне.	Uygulama başlatma bölümünde KuwatUp için otomatik yönetimi kapatın ve arka planda çalışmaya izin verin.
 Разрешите KuwatUp автозапуск и работу в фоне.	KuwatUp için otomatik başlatmaya ve arka planda çalışmaya izin verin.
 В настройках батареи для KuwatUp выберите «Без ограничений».	Pil ayarlarında KuwatUp için “Kısıtlanmamış” seçeneğini seçin.
-Уведомления	Bildirimler
 Разрешены	İzin verildi
 Выключены: в свёрнутом приложении сигнал об отдыхе не придёт	Kapalı: uygulama arka plandayken dinlenme sinyali gelmez
 Сигнал конца отдыха	Dinlenme bitiş sinyali
@@ -2018,18 +2018,21 @@ APK и что изменилось, на GitHub	APK ve değişiklikler GitHub'da
 Звук	Ses
 Короткий сигнал, за 10 секунд тихий	Kısa sinyal, 10 saniye kala hafif ses
 Вибрация	Titreşim
+Пока идёт тренировка	Antrenman sırasında
+Значок в строке состояния	Durum çubuğunda simge
+Виден слева вверху, пока идёт тренировка	Antrenman sürerken sol üstte görünür
+Тренировка только в шторке, одной строкой	Antrenman yalnızca bildirim panelinde, tek satır
 Чтобы сигнал точно пришёл	Sinyalin mutlaka gelmesi için
 Всё нужное включено	Gereken her şey açık
 Есть что включить	Açılması gerekenler var
+Настройки уведомлений в телефоне	Telefondaki bildirim ayarları
+Категории, звук и экран блокировки	Kategoriler, ses ve kilit ekranı
 Отдых между подходами	Setler arası dinlenme
 Для свободных тренировок. В программе отдых задан у каждого упражнения.	Serbest antrenmanlar için. Programda dinlenme her egzersiz için ayrı ayarlanır.
 Когда приложение свёрнуто	Uygulama arka plandayken
 Отдых в небольшой капсуле вверху экрана	Dinlenme, ekranın üstündeki küçük kapsülde
 Отдых в капсуле вверху экрана. Понадобится разрешение «Поверх других приложений»	Dinlenme, ekranın üstündeki kapsülde. “Diğer uygulamaların üzerinde göster” izni gerekir
 Android при этом пишет «KuwatUp поверх других приложений». Чтобы скрыть, зажмите это уведомление в шторке.	Android bu sırada “KuwatUp diğer uygulamaların üzerinde gösteriliyor” yazar. Gizlemek için bildirim panelinde bu bildirime uzun basın.
-Значок в строке состояния	Durum çubuğunda simge
-Виден слева вверху, пока идёт тренировка	Antrenman sürerken sol üstte görünür
-Тренировка только в шторке, одной строкой	Antrenman yalnızca bildirim panelinde, tek satır
 Добавки	Takviyeler
 За месяц	Ay özeti
 Тренировки по неделям	Haftalara göre antrenman
@@ -2311,6 +2314,7 @@ Android при этом пишет «KuwatUp поверх других прил�
 Ничего не нашлось. Попробуйте другое слово или сбросьте фильтр.	Hiçbir şey bulunamadı. Başka bir kelime deneyin veya filtreyi temizleyin.
 Заминка	Soğuma
 5–10 минут после последнего подхода	Son setten sonra 5–10 dakika
+Пропустить заминку	Soğumayı atla
 Показать шаги	Adımları göster
 Сделана	Yapıldı
 Какие добавки нужны	Hangi takviyeler gerekli
@@ -2347,10 +2351,13 @@ KuwatUp-тренировка-{0}	KuwatUp-antrenman-{0}
 Упражнение {0} из {1}	Egzersiz {0} / {1}
 Ещё	Daha fazla
 Разминка не сделана	Isınma yapılmadı
+Вернуть разминку	Isınmayı geri getir
+Вернуть заминку	Soğumayı geri getir
 Заминка не сделана	Soğuma yapılmadı
 Отменить тренировку	Antrenmanı iptal et
 Тренировка в пост: веса держим, 2–3 повтора в запасе, кардио спокойное. Голова кружится — остановитесь.	Oruçluyken antrenman: ağırlıkları koruyun, 2–3 tekrar yedekte kalsın, kardiyo sakin olsun. Başınız dönerse durun.
 Дальше	Sırada
+Пропущено	Atlananlar
 Завершить тренировку	Antrenmanı bitir
 Завершить тренировку?	Antrenman bitirilsin mi?
 Неотмеченные подходы ({0}) не сохранятся. Сделанные останутся в истории.	İşaretlenmeyen setler ({0}) kaydedilmez. Yapılanlar geçmişte kalır.
@@ -2365,16 +2372,18 @@ KuwatUp-тренировка-{0}	KuwatUp-antrenman-{0}
 Сигнал об отдыхе может опоздать при погашенном экране.	Ekran kapalıyken dinlenme sinyali gecikebilir.
 Уведомления выключены: сигнал об отдыхе не придёт в фоне.	Bildirimler kapalı: arka planda dinlenme sinyali gelmez.
 Настроить	Ayarla
+Осталось завершить тренировку	Geriye antrenmanı bitirmek kaldı
 Завершите тренировку, чтобы она попала в историю и прогресс.	Geçmişe ve ilerlemeye eklenmesi için antrenmanı bitirin.
  Заминка будет и на следующем экране.	 Soğuma sonraki ekranda da olacak.
+Пропустить разминку	Isınmayı atla
 сделано {0} из {1}	yapılan {0} / {1}
 Перейти к упражнению	Egzersize git
+Вернуть упражнение	Egzersizi geri getir
 Раскрыть подходы	Setleri aç
 Как прошло: {0}. Изменить	Nasıl geçti: {0}. Değiştir
 {0}, выбрано	{0}, seçili
 Как прошло: {0}	Nasıl geçti: {0}
 Техника упражнения	Egzersiz tekniği
-Действия с упражнением	Egzersiz işlemleri
 Подводящие подходы: {0}	Isınma setleri: {0}
 натяжение резинки, если указано	bant direnci, belirtilmişse
 дополнительный вес	ek ağırlık
@@ -2382,6 +2391,9 @@ KuwatUp-тренировка-{0}	KuwatUp-antrenman-{0}
 Подход {0} сделан	Set {0} yapıldı
 Завершить упражнение	Egzersizi bitir
 Ещё подход	Bir set daha
+Действия с упражнением	Egzersiz işlemleri
+Пропустить оставшиеся подходы	Kalan setleri atla
+Пропустить	Atla
 Прогресс упражнения	Egzersiz ilerlemesi
 Убрать последний подход	Son seti kaldır
 Убрать упражнение	Egzersizi kaldır
