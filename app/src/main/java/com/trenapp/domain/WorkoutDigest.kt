@@ -1,20 +1,28 @@
 package com.trenapp.domain
 
+import com.trenapp.i18n.low
+import com.trenapp.i18n.percent
+import com.trenapp.i18n.t
 import com.trenapp.data.model.Muscle
 import com.trenapp.data.model.TrackType
 import com.trenapp.data.repo.WorkoutResult
 
 /** Куда ушла нагрузка тренировки: доли мышц в процентах и насколько каждая близка к самой нагруженной. */
-class WorkoutDigest(load: Map<Muscle, Double>) {
+class WorkoutDigest(load: Map<Muscle, Double>) : FigureNotes {
     private val worked = load.toList()
         .filter { (m, v) -> m != Muscle.CARDIO && v > 0 }
         .sortedWith(compareByDescending<Pair<Muscle, Double>> { it.second }.thenBy { it.first.ordinal })
 
     /** Целые проценты, от большего к меньшему; в сумме ровно 100. */
-    val percents: List<Pair<Muscle, Int>> = whole(worked)
+    override val percents: List<Pair<Muscle, Int>> = whole(worked)
 
     /** 1 — самая нагруженная мышца этой тренировки. */
-    val strength: Map<Muscle, Float> = worked.associate { (m, v) -> m to (v / worked.first().second).toFloat() }
+    override val strength: Map<Muscle, Float> = worked.associate { (m, v) -> m to (v / worked.first().second).toFloat() }
+
+    /** Подписываем мышцы, получившие хотя бы половину нагрузки самой загруженной. */
+    override fun leads(m: Muscle) = (strength[m] ?: 0f) >= DigestLayout.SHARE - 1e-4f
+
+    override val spoken: String get() = t("Куда ушла нагрузка: ") + percents.joinToString(", ") { (m, p) -> "${m.title.low()} ${percent(p)}" }
 
     val isEmpty: Boolean get() = worked.isEmpty()
 

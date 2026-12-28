@@ -26,7 +26,7 @@ import com.trenapp.domain.DigestLabel
 import com.trenapp.domain.DigestLayout
 import com.trenapp.domain.DigestPlan
 import com.trenapp.domain.DigestText
-import com.trenapp.domain.WorkoutDigest
+import com.trenapp.domain.FigureNotes
 import com.trenapp.ui.theme.Shades
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -77,6 +77,7 @@ class DigestArt(face: Typeface, private val px: Float, private val shades: Shade
     private val text: DigestText
     private val number = thinPaint(face, sp(19f) * px, 300, shades.Ivory)
     private val sign = thinPaint(face, sp(13f) * px, 350, shades.TextSecondary)
+    private val head = thinPaint(face, sp(15f) * px, 500, shades.Ivory)
     private val name = thinPaint(face, sp(12.5f) * px, 400, shades.TextSecondary)
     private val caption = thinPaint(face, sp(12f) * px, 400, shades.TextHint)
     private val digits = Rect().also { number.getTextBounds("0", 0, 1, it) }.height()
@@ -93,6 +94,7 @@ class DigestArt(face: Typeface, private val px: Float, private val shades: Shade
             name = sp(12.5f),
             numberWidth = { (number.measureText("$it") + sign.measureText("%")) / px + SIGN_GAP },
             nameWidth = { name.measureText(it) / px },
+            headWidth = { head.measureText(it) / px },
         )
     }
 
@@ -100,17 +102,18 @@ class DigestArt(face: Typeface, private val px: Float, private val shades: Shade
     val captionHeight: Float = 6 + sp(12f) * 1.25f
 
     /** Красит и раскладывает подписи: одновременно и не в главном потоке. */
-    suspend fun prepare(body: BodyPictures, digest: WorkoutDigest, width: Float, height: Float, animated: Boolean) = withContext(Dispatchers.Default) {
+    suspend fun prepare(body: BodyPictures, digest: FigureNotes, width: Float, height: Float, animated: Boolean) = withContext(Dispatchers.Default) {
         val painted = async { body.split.painted(digest.strength) }
         val plain = if (animated) async { body.split.painted(emptyMap()) } else null
-        DigestPicture(plan(digest, body.guide, width, height), body.guide, width, height, painted.await(), plain?.await())
+        val guide = digest.group?.let { BodyGuide(body.split, group = it) } ?: body.guide
+        DigestPicture(plan(digest, guide, width, height), guide, width, height, painted.await(), plain?.await())
     }
 
     /** Высота строки «ещё 4 мышцы» и её ширина, dp: по ней нажимают. */
     fun restSize(p: DigestPlan): Pair<Float, Float> = maxOf(text.nameWidth(restName(p)), text.numberWidth(p.restPercent)) to text.height(1)
 
     /** Раскладывает подписи вокруг фигуры, какой бы стороной она ни стояла. */
-    fun plan(digest: WorkoutDigest, guide: BodyGuide, width: Float, height: Float): DigestPlan = DigestLayout.plan(digest, guide, width, height, text)
+    fun plan(digest: FigureNotes, guide: BodyGuide, width: Float, height: Float): DigestPlan = DigestLayout.plan(digest, guide, width, height, text)
 
     /** @param t ход анимации от 0 до 1: луч идёт сверху вниз, за ним проступают мышцы и вытягиваются линии */
     fun draw(c: Canvas, p: DigestPicture, left: Float, top: Float, t: Float = 1f, captions: Boolean = true) {
@@ -198,24 +201,29 @@ class DigestArt(face: Typeface, private val px: Float, private val shades: Shade
         c.drawCircle(points[0].x * px, points[0].y * px, r + 0.5f * px, rim)
         c.drawCircle(points[0].x * px, points[0].y * px, r, dot)
         val count = (l.percent * out((t - 0.35f) / 0.65f)).roundToInt()
-        words(c, l.left, width, l.top, "$count", l.name, ((t - 0.35f) / 0.3f).coerceIn(0f, 1f), ((t - 0.5f) / 0.35f).coerceIn(0f, 1f), null)
+        words(c, l.left, width, l.top, "$count", l.name, ((t - 0.35f) / 0.3f).coerceIn(0f, 1f), ((t - 0.5f) / 0.35f).coerceIn(0f, 1f), null, l.head)
     }
 
     /** Число и название под ним, прижатые к своему краю поля; [top] — верх числа. */
-    private fun words(c: Canvas, left: Boolean, width: Float, top: Float, count: String, lines: List<String>, first: Float, second: Float, color: Color?) {
+    private fun words(c: Canvas, left: Boolean, width: Float, top: Float, count: String, lines: List<String>, first: Float, second: Float, color: Color?, title: String? = null) {
         if (first <= 0f) return
         val y = (top + text.number * 0.5f) * px + digits / 2f
         fun Paint.show(s: String, x: Float, y: Float, own: Color, alpha: Float) {
             this.color = (color ?: own).copy(alpha = alpha).toArgb()
             c.drawText(s, x, y, this)
         }
-        val signWide = sign.measureText("%")
-        val wide = number.measureText(count)
-        val from = if (left) 0f else width * px - signWide - SIGN_GAP * px - wide
-        // По-турецки знак стоит перед числом; место под подпись то же.
-        val ahead = I18n.lang == Lang.TR
-        number.show(count, if (ahead) from + signWide + SIGN_GAP * px else from, y, shades.Ivory, first)
-        sign.show("%", if (ahead) from else from + wide + SIGN_GAP * px, y, shades.TextSecondary, first)
+        if (title != null) {
+            val f = head.fontMetrics
+            head.show(title, if (left) 0f else width * px - head.measureText(title), (top + text.number * 0.5f) * px - (f.ascent + f.descent) / 2, shades.Ivory, first)
+        } else {
+            val signWide = sign.measureText("%")
+            val wide = number.measureText(count)
+            val from = if (left) 0f else width * px - signWide - SIGN_GAP * px - wide
+            // По-турецки знак стоит перед числом; место под подпись то же.
+            val ahead = I18n.lang == Lang.TR
+            number.show(count, if (ahead) from + signWide + SIGN_GAP * px else from, y, shades.Ivory, first)
+            sign.show("%", if (ahead) from else from + wide + SIGN_GAP * px, y, shades.TextSecondary, first)
+        }
         val m = name.fontMetrics
         lines.forEachIndexed { i, s ->
             val mid = (top + text.number + 2 + text.lineHeight * (i + 0.5f)) * px

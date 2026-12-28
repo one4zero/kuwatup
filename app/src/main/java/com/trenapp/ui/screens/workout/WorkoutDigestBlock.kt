@@ -43,6 +43,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.trenapp.data.repo.WorkoutResult
+import com.trenapp.domain.StrengthStep
 import com.trenapp.domain.WorkoutDigest
 import com.trenapp.domain.formatKg
 import com.trenapp.ui.components.DigestFigure
@@ -117,10 +118,13 @@ object DigestFacts {
     fun grouped(kg: Double): String = kg.roundToLong().toString().reversed().chunked(3).joinToString(I18n.thousands).reversed()
 }
 
-/** Дайджест: название, фигура с процентами, числа, сравнение с прошлым разом и рекорды. */
+/**
+ * Дайджест: название, фигура с процентами, числа, сравнение с прошлым разом и рекорды.
+ * @param steps ступени силы, взятые на этой тренировке
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WorkoutDigestBlock(r: WorkoutResult, digest: WorkoutDigest, width: Dp, figureHeight: Dp) {
+fun WorkoutDigestBlock(r: WorkoutResult, digest: WorkoutDigest, width: Dp, figureHeight: Dp, steps: List<StrengthStep> = emptyList()) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         // Длинное название забирает строку целиком, дата переходит под него.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -135,7 +139,7 @@ fun WorkoutDigestBlock(r: WorkoutResult, digest: WorkoutDigest, width: Dp, figur
         // Числа могут стоять на карточке, а она внутри чуть уже страницы.
         Block(horizontalAlignment = Alignment.CenterHorizontally) {
         val inner = if (Look.flat) width else width - (CardGap + CardPad - PagePad) * 2
-        val rows = DigestFacts.rows(r)
+        val rows = DigestFacts.rows(r) + steps.map { (if (it.isLevel) t("Новый уровень, {0}", it.area?.inText) else t("Новая ступень, {0}", it.area?.inText)) to it.rank.title }
         val note = DigestFacts.note(r)
         Stats(DigestFacts.stats(r), inner)
         if (rows.isNotEmpty() || note != null) Spacer(Modifier.height(10.dp))

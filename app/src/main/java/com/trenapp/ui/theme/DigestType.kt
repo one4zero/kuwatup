@@ -22,6 +22,8 @@ val Sofia = FontFamily(sofia(300), sofia(400), sofia(500))
 /** Подписи вокруг фигуры рисует DigestArt, здесь — текст над ней и под ней. */
 object DigestType {
     val title = style(27, 300, 32)
+    /** Уровень силы на своём экране. */
+    val level = style(38, 300, 44)
     val date = style(13, 400, 18)
     val stat = style(20, 300, 26)
     val unit = style(13, 400, 18)

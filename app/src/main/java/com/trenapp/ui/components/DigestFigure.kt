@@ -45,18 +45,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trenapp.domain.DigestPlan
-import com.trenapp.domain.WorkoutDigest
+import com.trenapp.domain.FigureNotes
 import com.trenapp.ui.appContainer
 import com.trenapp.ui.theme.DigestType
 import com.trenapp.ui.theme.Palette
 
+/** У групп подписи длинные («Продвинутый III»), и при крупном шрифте им нет места. Те же слова есть в списке под фигурой. */
+internal val FigureNotes.mostFont: Float get() = if (group != null) 1.15f else Float.MAX_VALUE
+
 @Composable
-fun rememberDigestArt(): DigestArt {
+fun rememberDigestArt(most: Float = Float.MAX_VALUE): DigestArt {
     val context = LocalContext.current
     val density = LocalDensity.current
     val shades = Palette.now
     val ground = underColor()
-    return remember(density, shades, ground) { DigestArt(thinFace(context), density.density, shades, ground) { with(density) { it.sp.toDp().value } } }
+    return remember(density, shades, ground, most) { DigestArt(thinFace(context), density.density, shades, ground) { minOf(with(density) { it.sp.toDp().value }, it * most) } }
 }
 
 /**
@@ -66,8 +69,8 @@ fun rememberDigestArt(): DigestArt {
  * @param width ширина поля; место под рисунок занято сразу, даже если он ещё не готов
  */
 @Composable
-fun DigestFigure(digest: WorkoutDigest, width: Dp, height: Dp, modifier: Modifier = Modifier) {
-    val art = rememberDigestArt()
+fun DigestFigure(digest: FigureNotes, width: Dp, height: Dp, modifier: Modifier = Modifier) {
+    val art = rememberDigestArt(digest.mostFont)
     val context = LocalContext.current
     var live by rememberSaveable { mutableStateOf(canShowLive(context)) }
     var plan by remember { mutableStateOf<DigestPlan?>(null) }
@@ -77,7 +80,7 @@ fun DigestFigure(digest: WorkoutDigest, width: Dp, height: Dp, modifier: Modifie
         Box(
             Modifier
                 .size(width, height + art.captionHeight.dp)
-                .semantics { contentDescription = t("Куда ушла нагрузка: ") + digest.percents.joinToString(", ") { (m, p) -> "${m.title.low()} ${percent(p)}" } },
+                .semantics { contentDescription = digest.spoken },
         ) {
             if (live) {
                 LiveFigure(digest, width, height, onFail = { live = false }, onPlan = { plan = it })
@@ -118,7 +121,7 @@ fun DigestFigure(digest: WorkoutDigest, width: Dp, height: Dp, modifier: Modifie
 
 /** Плоская фигура: луч проходит сверху вниз, за ним проступают мышцы. */
 @Composable
-private fun FlatFigure(digest: WorkoutDigest, width: Dp, height: Dp, art: DigestArt, onPlan: (DigestPlan) -> Unit) {
+private fun FlatFigure(digest: FigureNotes, width: Dp, height: Dp, art: DigestArt, onPlan: (DigestPlan) -> Unit) {
     val context = LocalContext.current
     var failed by remember { mutableStateOf(false) }
     val picture by produceState<DigestPicture?>(null, digest, width, height, art) {
@@ -129,7 +132,7 @@ private fun FlatFigure(digest: WorkoutDigest, width: Dp, height: Dp, art: Digest
     if (failed) {
         // Памяти не хватило и на плоскую: проценты важнее рисунка.
         Text(
-            digest.percents.joinToString("\n") { (m, p) -> "${m.title}\u00a0${percent(p)}" },
+            digest.percents.joinToString("\n") { (m, p) -> digest.head(m)?.let { "$it: ${digest.name(m)}" } ?: "${m.title}\u00a0${percent(p)}" },
             style = DigestType.row,
             color = Palette.TextSecondary,
         )

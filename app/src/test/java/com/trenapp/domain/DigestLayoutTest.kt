@@ -86,4 +86,28 @@ class DigestLayoutTest {
             check(WorkoutDigest(muscles.associateWith { 1 + r.nextInt(12) / 2.0 }), w, h, font)
         }
     }
+
+    @Test
+    fun `у каждой группы своя подпись с уровнем`() {
+        fun side(name: String): BodySide {
+            val ids = GZIPInputStream(File("src/main/assets/body/$name.ids").inputStream()).use { it.readBytes() }
+            return BodySide(600, 1600, IntArray(ids.size) { if (ids[it].toInt() and 31 > 0) -1 else 0 }, IntArray(ids.size), ids)
+        }
+        val split = BodyModel.split(side("front"), side("back"), 6)
+        val notes = LevelNotes(StrengthArea.entries.withIndex().associate { (i, a) -> a to 1.0 + i * 0.7 })
+        val groups = BodyGuide(split, group = notes.group)
+        for (font in listOf(1f, 1.15f)) {
+            val plan = DigestLayout.plan(notes, groups, 352f, 500f, text(font))
+            assertEquals(StrengthArea.entries.map { it.title }.toSet(), plan.labels.map { it.head }.toSet())
+            assertTrue(plan.rest.isEmpty())
+        }
+        // Крупный шрифт на узком экране: лишняя подпись уходит, но остальные не налезают.
+        assertTrue(DigestLayout.plan(notes, groups, 320f, 400f, text(1.5f)).labels.size in 1..5)
+        // Самое длинное слово у сильнейшей группы не помещается: остальные подписи на месте.
+        val wide = object : FigureNotes by notes {
+            override fun name(m: Muscle) = if (m == notes.group(Muscle.CHEST)) "Очень длинное-предлинное-название" else notes.name(m)
+        }
+        val left = DigestLayout.plan(wide, groups, 312f, 420f, text(1.15f)).labels.map { it.head }
+        assertEquals(StrengthArea.entries.map { it.title }.toSet() - StrengthArea.CHEST.title, left.toSet())
+    }
 }

@@ -31,6 +31,7 @@ enum class SharePart(private val ruTitle: String) {
     COMPARE(k("Сравнение")),
     MONTH(k("Месяц")),
     WEIGHT(k("Вес тела")),
+    LIFTS(k("Результаты")),
     ;
 
     val title: String get() = tr(ruTitle)

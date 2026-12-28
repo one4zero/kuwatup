@@ -135,7 +135,7 @@ object StrengthLevels {
     private val pullUps = norm(1.0, 5.0, 10.0, 15.0, 20.0, 1.0, 2.0, 4.0, 7.0, 10.0)
 
     /** Подходы длиннее не берём: по 20 повторам максимум не посчитать. */
-    private const val MAX_REPS = 15
+    const val MAX_REPS = 15
 
     fun has(exerciseId: String): Boolean = exerciseId == PULL_UP || exerciseId in ratios
 
@@ -144,6 +144,17 @@ object StrengthLevels {
         val norm = if (exerciseId == PULL_UP) pullUps else ratios[exerciseId] ?: return null
         val own = if (sex == Sex.MALE) norm.male else norm.female
         return if (exerciseId == PULL_UP) own else own.map { it * weightKg }
+    }
+
+    /** Место на лестнице из пяти ступеней [steps] для результата [value], как у [StrengthStanding.score]. */
+    fun scoreAt(steps: List<Double>, value: Double): Double = stand(value, steps, reps = false).score
+
+    /** Обратно: какой результат стоит на месте [score]. */
+    fun valueAt(steps: List<Double>, score: Double): Double {
+        val i = score.toInt()
+        if (i >= steps.size) return steps.last()
+        val from = if (i == 0) 0.0 else steps[i - 1]
+        return from + (steps[i] - from) * (score - i)
     }
 
     /** Лучший расчётный максимум по подходам «вес × повторы»; 0 — подходящих нет. */

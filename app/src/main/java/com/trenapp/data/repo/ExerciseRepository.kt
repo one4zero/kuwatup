@@ -42,6 +42,9 @@ data class Exercise(
 /** Кардио-интервалы: раунды «работа — отдых» по секундам. */
 val Exercise.isInterval: Boolean get() = bodyPart == BodyPart.CARDIO && trackType == TrackType.TIME
 
+/** Блоки бывают с одним и с двумя тросами, и один вес на них разный. В кроссовере тросов всегда два, выбирать нечего. */
+val Exercise.cableChoice: Boolean get() = equipment == Equipment.CABLE && id != "cable_crossover"
+
 class ExerciseRepository(
     private val context: Context,
     private val dao: ExerciseDao,

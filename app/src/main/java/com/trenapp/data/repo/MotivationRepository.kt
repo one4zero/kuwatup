@@ -141,7 +141,7 @@ class MotivationRepository(
             month = month,
             sessions = workoutDao.historyBetween(from, to),
             sets = workoutDao.setsBetween(from, to),
-            before = workoutDao.bestWeightsBefore(from).associate { it.exerciseId to it.weight },
+            before = workoutDao.bestWeightsBefore(from).associate { MonthReports.recordKey(it.exerciseId, it.twoCables) to it.weight },
             exercises = exercises.first(),
             food = diaryDao.observeKcalByDay(first, last).first(),
             water = diaryDao.observeWaterByDay(first, last).first(),

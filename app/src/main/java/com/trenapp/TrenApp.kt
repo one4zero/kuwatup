@@ -40,6 +40,7 @@ class AppContainer(app: Application, scope: CoroutineScope) {
     val plateau = com.trenapp.data.repo.PlateauRepository(
         database.workoutDao(), database.plateauDao(), database.programDao(), database.exerciseDao(), programs, profileStore,
     )
+    val strength = com.trenapp.data.repo.StrengthRepository(database.workoutDao(), database.exerciseDao(), database.bodyMetricDao(), profileStore)
     val nutrition = NutritionRepository(app, database, database.foodDao(), database.diaryDao(), profileStore)
     val body = BodyRepository(database.bodyMetricDao(), database.bodyMeasureDao(), profileStore)
     val motivation = com.trenapp.data.repo.MotivationRepository(

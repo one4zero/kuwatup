@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.trenapp.domain.BodyGuide
 import com.trenapp.domain.DigestPlan
-import com.trenapp.domain.WorkoutDigest
+import com.trenapp.domain.FigureNotes
 import com.trenapp.ui.appContainer
 import com.trenapp.ui.gl.BodyScene
 import com.trenapp.ui.gl.GlStage
@@ -69,7 +69,7 @@ private const val GONE = 16f
  * которые видно с этой стороны. Углы в градусах: 0 — лицом, 180 — спиной.
  */
 @Stable
-class FigureTurn(private val digest: WorkoutDigest, private val scope: CoroutineScope, start: Float?) {
+class FigureTurn(private val scope: CoroutineScope, start: Float?) {
     val yaw = Animatable(start ?: 0f)
     /** Ход появления: кольцо света идёт сверху вниз, за ним проступают мышцы. */
     val scan = Animatable(if (start != null) 1f else 0f)
@@ -168,16 +168,16 @@ fun canShowLive(context: Context): Boolean {
  * @param onFail сцену показать нельзя: вызывающий ставит плоскую фигуру
  */
 @Composable
-fun LiveFigure(digest: WorkoutDigest, width: Dp, height: Dp, onFail: () -> Unit, onPlan: (DigestPlan?) -> Unit, modifier: Modifier = Modifier) {
+fun LiveFigure(digest: FigureNotes, width: Dp, height: Dp, onFail: () -> Unit, onPlan: (DigestPlan?) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
-    val art = rememberDigestArt()
+    val art = rememberDigestArt(digest.mostFont)
     val scope = rememberCoroutineScope()
     val fail by rememberUpdatedState(onFail)
     val tellPlan by rememberUpdatedState(onPlan)
     val animated = remember { animationsOn(context) }
     var saved by rememberSaveable { mutableStateOf<Float?>(null) }
-    val turn = remember(digest) { FigureTurn(digest, scope, saved) }
+    val turn = remember(digest) { FigureTurn(scope, saved) }
     var ready by remember { mutableStateOf(false) }
     val scene = remember(digest) { BodyScene(context.applicationContext, digest.strength) { ready = true } }
     scene.fit = height / (height + BodyScene.MARGIN.dp * 2)
@@ -186,10 +186,10 @@ fun LiveFigure(digest: WorkoutDigest, width: Dp, height: Dp, onFail: () -> Unit,
 
     val plan: suspend (Float) -> DigestPlan? = { angle ->
         stage.ask { scene.seen(angle) }?.let { seen ->
-            withContext(Dispatchers.Default) { runCatching { art.plan(digest, BodyGuide(seen, scene.rows), width.value, height.value) }.getOrNull() }
+            withContext(Dispatchers.Default) { runCatching { art.plan(digest, BodyGuide(seen, scene.rows, digest.group), width.value, height.value) }.getOrNull() }
         }
     }
-    LaunchedEffect(ready, turn) { if (ready) turn.enter(scene.bestYaw(digest.percents.associate { (m, p) -> m to p / 100f }), animated, plan) }
+    LaunchedEffect(ready, turn) { if (ready) turn.enter(scene.bestYaw(digest.look), animated, plan) }
     LaunchedEffect(turn) {
         snapshotFlow { turn.yaw.value to turn.scan.value }.collect { (yaw, scan) ->
             scene.pose = BodyScene.Pose(yaw, scan)

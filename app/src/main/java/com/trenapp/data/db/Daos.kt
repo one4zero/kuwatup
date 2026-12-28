@@ -193,10 +193,10 @@ interface WorkoutDao {
     /** Лучший вес в этом упражнении до указанной тренировки. */
     @Query(
         "SELECT MAX(ws.weight) FROM workout_sets ws JOIN workout_sessions s ON s.id = ws.sessionId " +
-            "WHERE ws.exerciseId = :exerciseId AND ws.isDone = 1 AND ws.isWarmup = 0 " +
+            "WHERE ws.exerciseId = :exerciseId AND ws.isDone = 1 AND ws.isWarmup = 0 AND ws.twoCables = :twoCables " +
             "AND s.finishedAt IS NOT NULL AND s.startedAt < :before",
     )
-    suspend fun bestWeightBefore(exerciseId: String, before: Long): Double?
+    suspend fun bestWeightBefore(exerciseId: String, twoCables: Boolean, before: Long): Double?
 
     @Query(
         "SELECT s.id, s.title, s.startedAt, s.finishedAt, s.pausedMs, " +
@@ -317,7 +317,7 @@ interface WorkoutDao {
     @Query(
         "SELECT s.id AS sessionId, s.title, s.startedAt, s.finishedAt, s.pausedMs, ws.exerciseId, e.name AS exerciseName, " +
             "ws.exerciseOrder, ws.setIndex, ws.weight, ws.reps, ws.durationSec, ws.distanceM, ws.speedKmh, ws.incline, " +
-            "ws.level, ws.restSec, ws.completedAt, ws.hrAvg, ws.hrMax, e.equipment, ws.rpe, ws.deload, s.fasting FROM workout_sets ws " +
+            "ws.level, ws.restSec, ws.completedAt, ws.hrAvg, ws.hrMax, e.equipment, ws.rpe, ws.deload, ws.twoCables, s.fasting FROM workout_sets ws " +
             "JOIN workout_sessions s ON s.id = ws.sessionId LEFT JOIN exercises e ON e.id = ws.exerciseId " +
             "WHERE ws.isDone = 1 AND s.finishedAt IS NOT NULL ORDER BY s.startedAt, ws.exerciseOrder, ws.setIndex",
     )
@@ -347,6 +347,15 @@ interface WorkoutDao {
     )
     fun observeExerciseSets(exerciseId: String): Flow<List<ExerciseSetRow>>
 
+    /** Все рабочие подходы упражнений [ids], от старых к новым: по ним считается уровень силы. */
+    @Query(
+        "SELECT ws.exerciseId AS exerciseId, ws.weight AS weight, ws.reps AS reps, s.startedAt AS startedAt, s.id AS sessionId FROM workout_sets ws " +
+            "JOIN workout_sessions s ON s.id = ws.sessionId " +
+            "WHERE ws.exerciseId IN (:ids) AND ws.isDone = 1 AND ws.isWarmup = 0 AND s.finishedAt IS NOT NULL " +
+            "ORDER BY s.startedAt, ws.exerciseOrder, ws.setIndex",
+    )
+    fun observeLifts(ids: List<String>): Flow<List<com.trenapp.domain.LiftSet>>
+
     /** Рабочие подходы всех упражнений с [from]: застой и обзор силы. */
     @Query(
         "SELECT ws.*, s.startedAt AS startedAt, s.fasting AS sessionFasting, s.home AS home, s.dumbbells AS dumbbells FROM workout_sets ws " +
@@ -367,10 +376,10 @@ interface WorkoutDao {
 
     /** Лучший вес каждого упражнения в тренировках до [before]. */
     @Query(
-        "SELECT ws.exerciseId AS exerciseId, MAX(ws.weight) AS weight FROM workout_sets ws " +
+        "SELECT ws.exerciseId AS exerciseId, ws.twoCables AS twoCables, MAX(ws.weight) AS weight FROM workout_sets ws " +
             "JOIN workout_sessions s ON s.id = ws.sessionId " +
             "WHERE ws.isDone = 1 AND ws.isWarmup = 0 AND s.finishedAt IS NOT NULL AND s.startedAt < :before " +
-            "GROUP BY ws.exerciseId",
+            "GROUP BY ws.exerciseId, ws.twoCables",
     )
     suspend fun bestWeightsBefore(before: Long): List<BestWeight>
 
@@ -391,7 +400,7 @@ interface WorkoutDao {
 }
 
 /** Лучший вес упражнения за какое-то время. */
-data class BestWeight(val exerciseId: String, val weight: Double)
+data class BestWeight(val exerciseId: String, val twoCables: Boolean, val weight: Double)
 
 /** Подход вместе с датой и условиями тренировки. */
 data class ExerciseSetRow(
@@ -476,6 +485,7 @@ data class ExportRow(
     val equipment: String?,
     val rpe: Double? = null,
     val deload: Boolean = false,
+    val twoCables: Boolean = false,
     val fasting: Boolean = false,
 ) {
     val title: String get() = tr(ruTitle)

@@ -22,6 +22,7 @@ import com.trenapp.ui.theme.tabular
 import com.trenapp.ui.theme.Figure
 import com.trenapp.ui.components.wideClick
 import com.trenapp.ui.components.capped
+import com.trenapp.ui.components.FilterPill
 import com.trenapp.ui.components.QuietLink
 import com.trenapp.ui.components.ListRow
 import com.trenapp.ui.components.Hairline
@@ -46,6 +47,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -107,6 +109,7 @@ import com.trenapp.data.model.Mechanic
 import com.trenapp.data.model.TrackType
 import com.trenapp.data.repo.ActiveWorkout
 import com.trenapp.data.repo.Exercise
+import com.trenapp.data.repo.cableChoice
 import com.trenapp.data.repo.WorkoutExercise
 import com.trenapp.domain.CardioField
 import com.trenapp.domain.CardioFields
@@ -212,7 +215,7 @@ fun WorkoutScreen(
             }
         }
     }
-    val exerciseKey = workout?.exercises?.map { it.order to it.exercise.id }
+    val exerciseKey = workout?.exercises?.map { Triple(it.order, it.exercise.id, it.twoCables) }
     LaunchedEffect(exerciseKey) {
         workout?.let { hints = repo.hints(it) }
     }
@@ -583,6 +586,7 @@ fun WorkoutScreen(
                         onCloseSet = { closeSet(current, it) },
                         onLeaveSet = { dropWatch(current) },
                         onEffort = { eff -> scope.launch { repo.setEffort(sessionId, current.order, eff) } },
+                        onCables = { two -> scope.launch { repo.setCables(sessionId, current, two) } },
                         onCollapse = null,
                         onStartWatch = { set -> once { startWatch(current, set) } },
                         onStopWatch = { set -> once { stopWatch(current, set) } },
@@ -649,6 +653,7 @@ fun WorkoutScreen(
                             onCloseSet = { closeSet(we, it) },
                             onLeaveSet = { dropWatch(we) },
                             onEffort = null,
+                            onCables = { two -> scope.launch { repo.setCables(sessionId, we, two) } },
                             onCollapse = {
                                 dropWatch(we)
                                 opened = opened - we.order
@@ -1079,6 +1084,8 @@ private fun ExerciseBlock(
     onLeaveSet: () -> Unit,
     /** null — оценка стоит в строке сделанного упражнения. */
     onEffort: ((Effort?) -> Unit)?,
+    /** Сколько тросов у блока: false — один, true — два. */
+    onCables: (Boolean) -> Unit,
     onCollapse: (() -> Unit)?,
     onStartWatch: (WorkoutSetEntity) -> Unit,
     onStopWatch: (WorkoutSetEntity) -> Unit,
@@ -1140,6 +1147,14 @@ private fun ExerciseBlock(
             }
         }
         val sets: @Composable ColumnScope.() -> Unit = {
+            if (we.exercise.cableChoice) {
+                Row(Modifier.padding(bottom = 10.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(t("1 трос"), t("2 троса")).forEachIndexed { i, name ->
+                        val two = i == 1
+                        FilterPill(name, we.twoCables == two, { if (we.twoCables != two) { focus.clearFocus(); onCables(two) } }, container = field, inset = 12.dp)
+                    }
+                }
+            }
             hint?.takeIf { it.isNotBlank() }?.let { HintLines(it) }
             if (ramp != null) {
                 Text(

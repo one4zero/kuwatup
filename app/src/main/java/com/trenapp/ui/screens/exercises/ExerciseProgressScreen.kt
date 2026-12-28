@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +71,7 @@ import com.trenapp.ui.components.ListRow
 import com.trenapp.ui.components.Hairline
 import com.trenapp.ui.components.HeaderButton
 import com.trenapp.ui.components.QuietLink
+import com.trenapp.ui.components.SegmentedPills
 import com.trenapp.ui.components.SoftCard
 import com.trenapp.ui.components.TonalButton
 import com.trenapp.ui.screens.training.actionLabel
@@ -114,7 +116,13 @@ fun ExerciseProgressScreen(exerciseId: String, onBack: () -> Unit, onOpenTechniq
             HeaderButton(t("Техника"), { onOpenTechnique(exerciseId) }, Modifier.padding(end = 12.dp))
         }
         val e = exercise ?: return@Column
-        val list = sessions ?: return@Column
+        val all = sessions ?: return@Column
+        // Блок с одним тросом и с двумя: веса разные, поэтому и график, и рекорды у каждого свои.
+        val both = all.any { it.twoCables } && all.any { !it.twoCables }
+        var cables by rememberSaveable { mutableStateOf<Boolean?>(null) }
+        val recent = all.lastOrNull()?.twoCables
+        val two = cables ?: recent
+        val list = remember(all, two) { if (both) all.filter { it.twoCables == two } else all }
         Column(
             Modifier
                 .fillMaxSize()
@@ -135,7 +143,9 @@ fun ExerciseProgressScreen(exerciseId: String, onBack: () -> Unit, onOpenTechniq
                 }
                 return@Column
             }
-            StatusCard(
+            if (both) SegmentedPills(listOf(t("1 трос"), t("2 троса")), if (two == true) 1 else 0, { cables = it == 1 }, Modifier.padding(bottom = 12.dp - onSheet(12.dp)))
+            // Подсказка о росте считается по последнему блоку, к другому она не относится.
+            if (!both || two == recent) StatusCard(
                 e, list, insight,
                 pending = steps.lastOrNull { it.kind == StepKind.DELOAD.name && it.closedAt == null },
                 onApply = { i -> scope.launch { container.plateau.apply(i) } },

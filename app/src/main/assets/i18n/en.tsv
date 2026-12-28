@@ -64,6 +64,7 @@ KuwatUp читает только пульс и использует его то
 +{0} кг × {1}	+{0} kg × {1}
 {0} с	{0} sec
 разгрузка	deload
+блок с двумя тросами	two-cable machine
 . Отдых: {0} с	. Rest: {0} sec
 Тоннаж: {0} кг.	Total volume: {0} kg.
 {0} км	{0} km
@@ -117,6 +118,7 @@ KuwatUp читает только пульс и использует его то
 Как прошло	How it went
 Разгрузка	Deload
 Пост	Fasting
+Тросов у блока	Cables
 Не удалось открыть файл для записи	Couldn't open the file for writing
 Грудь	Chest
 Спина	Back
@@ -224,6 +226,8 @@ EZ-гриф	EZ bar
 Сладости и снеки	Sweets and snacks
 Напитки	Drinks
 Свободная тренировка	Freestyle workout
+С двумя тросами ещё не занимались. Подберите вес, он запомнится отдельно	No two-cable sets yet. Find your weight, it is remembered separately
+С одним тросом ещё не занимались. Подберите вес, он запомнится отдельно	No one-cable sets yet. Find your weight, it is remembered separately
 Аккаунт удалён. Записи остались на этом телефоне	Account deleted. Your data is still on this phone
 Вход больше не действует. Войдите снова	Your sign-in has expired. Sign in again
 Попробуйте войти ещё раз	Try signing in again
@@ -746,6 +750,7 @@ JSON не читается: проверьте скобки, кавычки и �
 меньше 0,01	less than 0.01
 витамин {0}	vitamin {0}
 витамины {0}	vitamins {0}
+, 2 троса	, 2 cables
 Норма воды	Water target
 Норма белка	Protein target
 Калории в норме	Calories on target
@@ -955,6 +960,7 @@ JSON не читается: проверьте скобки, кавычки и �
 спина	back
 плечи	shoulders
 руки	arms
+Начало~~ниже первого уровня силы	Starting out
 До 18 лет — только с врачом	Under 18: only with a doctor
 В вашем возрасте основа — обычная еда, сон и белок из продуктов. Креатин, кофеин и спортивные добавки обсудите с врачом.	At your age the basics are regular food, sleep and protein from food. Talk to a doctor about creatine, caffeine and sports supplements.
 Креатин моногидрат: 3–5 г в день	Creatine monohydrate: 3–5 g a day
@@ -1117,6 +1123,7 @@ EPA и DHA вместе	EPA and DHA combined
 Пора	Go
 Пауза	Pause
 Таймер тренировки KuwatUp. Нажмите, чтобы открыть	KuwatUp workout timer. Tap to open
+Куда ушла нагрузка: 	Where the load went: 
 Подходов {0} из {1}	{0} of {1} sets
 {0}: пауза	{0}: paused
 {0}. Откройте, чтобы продолжить	{0}. Open to continue
@@ -1177,7 +1184,6 @@ EPA и DHA вместе	EPA and DHA combined
 сзади	back
 ещё {0} {1}	{0} more {1}
 мышца|мышцы|мышц	muscle|muscles
-Куда ушла нагрузка: 	Where the load went: 
 Фигуру можно повернуть	You can rotate the figure
 Свернуть список мышц	Collapse the muscle list
 Показать список	Show list
@@ -1212,6 +1218,7 @@ EPA и DHA вместе	EPA and DHA combined
 Рекорды	Records
 Сравнение	Comparison
 Вес тела	Body weight
+Результаты	Results
 Добавить своё: ощущения, мысли	Add your own: how it felt, thoughts
 Фигура: Écorché, BodyParts3D © DBCLS, Z-Anatomy, с изменениями. CC BY-SA 4.0, github.com/Charleeh/ecorche	Figure: Écorché, BodyParts3D © DBCLS, Z-Anatomy, modified. CC BY-SA 4.0, github.com/Charleeh/ecorche
 {0}: меньше	{0}: decrease
@@ -1263,6 +1270,8 @@ EPA и DHA вместе	EPA and DHA combined
 Техника	Technique
 Тренировок с этим упражнением пока нет	No workouts with this exercise yet
 После первой здесь появятся рабочие веса, рекорды и подсказки, если прогресс встанет.	After the first one, you will see working weights, records and tips if progress stalls.
+1 трос	1 cable
+2 троса	2 cables
 {0} {1}. Сравнивать по весу здесь нечего: смотрите время и пульс в истории.	{0} {1}. There is no weight to compare here: see time and heart rate in the history.
 Интервалы	Intervals
 {0} {1}. Рост здесь не считаем: смотрите время в истории.	{0} {1}. We don't track progress here: see the time in the history.
@@ -1282,7 +1291,6 @@ EPA и DHA вместе	EPA and DHA combined
 Оставить	Keep
 {0} кг	{0} kg
 Уровень силы	Strength level
-Начало~~ниже первого уровня силы	Starting out
 Лучший подход {0}	Best set {0}
 Расчётный максимум {0} кг	Estimated 1RM {0} kg
 {0}. Выше уровней нет.	{0}. There are no higher levels.
@@ -2081,22 +2089,38 @@ Android при этом пишет «KuwatUp поверх других прил�
 Итоги тренировки	Workout summary
 Белок {0}, жиры {1}, углеводы {2} г. Норма {3} ккал	Protein {0}, fat {1}, carbs {2} g. Target {3} kcal
 , день ещё идёт	, the day isn't over yet
+Путь от «{0}» занял {1}	Time since “{0}”: {1}
+К итогам	See results
 {0} кг	{0} kg
 Общий уровень появится, когда будут подходы ещё по {0} {1}. Подойдут любые: 	Your overall level will appear once there are sets for {0} more {1}. Any of these will do: 
 группе	muscle group
 группам	muscle groups
 Выше уровней нет.	There are no higher levels.
 До «{0}» пройдено {1} %.	{1}% of the way to “{0}”.
-Отстаёт {0}: с ней	Your {0} is lagging: training it
-Отстают {0}: с ними	Your {0} are lagging: training them
-До «{0}» пройдено {1} %. {2} общий уровень вырастет быстрее всего.	{1}% of the way to “{0}”. {2} will raise the overall level fastest.
-По лучшим подходам за 16 недель и вашему весу {0} кг	Based on your best sets over 16 weeks and your body weight of {0} kg
+Сейчас {0}.	Now {0}.
+Ещё {0}, и {1} вернёт «{2}».	{0} more brings your {1} back to “{2}”.
+Ещё {0}, и {1} вернут «{2}».	{0} more brings your {1} back to “{2}”.
+Ещё {0}, и {1} получит «{2}».	{0} more takes your {1} to “{2}”.
+Ещё {0}, и {1} получат «{2}».	{0} more takes your {1} to “{2}”.
+Ближайшая цель: {0} {1}.	Next goal: {0}, {1}.
+Это лучший уровень за всё время. Сейчас {0}.	This is your all-time best. Right now: {0}.
+вы здесь	you are here
+Внутри уровня три ступени: I, II и III. Взятый уровень не отнимается, даже если был перерыв.	Each level has three steps: I, II and III. A level you have reached is never taken away, even after a break.
+Килограммы на этом экране — максимум на один раз. Приложение считает его по вашим подходам до 15 повторов. Ступени посчитаны по открытым результатам соревнований OpenPowerlifting среди людей 18–39 лет, для тренажёров их нет.	The kilograms on this screen are your one-rep max. The app works it out from your sets of up to 15 reps. Levels are calculated from open OpenPowerlifting competition results of people aged 18–39; there are none for machines.
+Ближайшая цель	Next goal
+Хватит одного подхода: {0} кг на {1} {2}.	One set is enough: {0} kg for {1} {2}.
+Как росла сила	How your strength grew
+Общий уровень	Overall level
+Показать все	Show all
+Общий уровень вырос: {0}, теперь {1}	Overall level went from {0} to {1}
 Из чего сложился	What makes it up
+Отстаёт {0}: с ней общий уровень вырастет быстрее всего.	Your {0} is lagging: training it raises the overall level fastest.
+Отстают {0}: с ними общий уровень вырастет быстрее всего.	Your {0} are lagging: training them raises the overall level fastest.
 Подойдут {0}	Try {0}
 нет данных	no data
-, до «{0}» ещё {1}	, {1} to “{0}”
-вы здесь	you are here
-Килограммы на этом экране — максимум на один раз. Приложение считает его по вашим подходам до 15 повторов. Ступени посчитаны по открытым результатам соревнований OpenPowerlifting среди людей 18–39 лет, для тренажёров их нет.	The kilograms on this screen are your one-rep max. The app works it out from your sets of up to 15 reps. Levels are calculated from open OpenPowerlifting competition results of people aged 18–39; there are none for machines.
+За 16 недель подходов не было	No sets in 16 weeks
+{0}, ещё {1} до ступени «{2}»	{0}, {1} more to “{2}”
+. Сейчас {0}	. Now {0}
 Сколько нужно при вашем весе {0} кг, за один раз. У гантелей вес одной.	How much you need for one rep at your body weight of {0} kg. For dumbbells, it is the weight of one dumbbell.
 Подходов пока нет	No sets yet
 Есть, у вас {0}	Reached, you have {0}
@@ -2108,6 +2132,11 @@ Android при этом пишет «KuwatUp поверх других прил�
 Пройден	Passed
 Осталось {0}	{0} to go
 повтор|повтора|повторов	rep|reps
+Новый уровень: {0}	New level: {0}
+Ваш уровень силы	Your strength level
+Новый уровень силы	New strength level
+Поделиться уровнем	Share your level
+KuwatUp-уровень	KuwatUp-level
 Пн	Mon
 Вт	Tue
 Ср	Wed
@@ -2339,6 +2368,8 @@ Android при этом пишет «KuwatUp поверх других прил�
 столько же	the same
 отдых между подходами в среднем {0}	average rest between sets: {0}
 пауза {0} мин, в длительность не входит	paused for {0} min, not included in the duration
+Новый уровень, {0}	New level, {0}
+Новая ступень, {0}	New step, {0}
 Поделиться тренировкой	Share workout
 KuwatUp-тренировка-{0}	KuwatUp-workout-{0}
 Картинка с итогами тренировки «{0}»	Picture with a summary of the workout “{0}”

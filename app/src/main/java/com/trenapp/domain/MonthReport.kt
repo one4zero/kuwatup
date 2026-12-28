@@ -1,5 +1,6 @@
 package com.trenapp.domain
 
+import com.trenapp.i18n.t
 import com.trenapp.data.db.DayKcal
 import com.trenapp.data.db.DayWater
 import com.trenapp.data.db.ExerciseSetRow
@@ -33,6 +34,9 @@ object MonthReports {
      * @param sets подходы этого месяца
      * @param before лучший вес каждого упражнения до месяца: рекорд — это больше, чем когда-либо раньше
      */
+    /** Блок с двумя тросами и с одним — рекорды разные. */
+    fun recordKey(exerciseId: String, twoCables: Boolean): String = if (twoCables) "$exerciseId|2" else exerciseId
+
     fun build(
         month: YearMonth,
         sessions: List<SessionSummary>,
@@ -48,11 +52,11 @@ object MonthReports {
         val days = month.atDay(1).toEpochDay()..month.atEndOfMonth().toEpochDay()
         val mine = sessions.filter { dayOf(it.startedAt) in days }
         val inMonth = sets.filter { dayOf(it.startedAt) in days }
-        val records = inMonth.groupBy { it.set.exerciseId }.mapNotNull { (id, rows) ->
-            val e = exercises[id]?.takeIf { it.trackType == TrackType.WEIGHT_REPS } ?: return@mapNotNull null
-            val best = before[id]?.takeIf { it > 0 } ?: return@mapNotNull null
+        val records = inMonth.groupBy { recordKey(it.set.exerciseId, it.set.twoCables) }.mapNotNull { (key, rows) ->
+            val e = exercises[rows.first().set.exerciseId]?.takeIf { it.trackType == TrackType.WEIGHT_REPS } ?: return@mapNotNull null
+            val best = before[key]?.takeIf { it > 0 } ?: return@mapNotNull null
             val now = rows.maxOf { it.set.weight }
-            if (now > best) MonthRecord(e.name, now, best) else null
+            if (now > best) MonthRecord(e.name + if (rows.first().set.twoCables) t(", 2 троса") else "", now, best) else null
         }.sortedByDescending { it.weight / it.before }
         val kg = weights.filter { it.first in days }.sortedBy { it.first }
         return MonthReport(

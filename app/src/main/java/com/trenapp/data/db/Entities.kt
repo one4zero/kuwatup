@@ -188,6 +188,8 @@ data class WorkoutSetEntity(
     val hrMax: Int? = null,
     /** Подход облегчён специально (разгрузка): в прогрессию и поиск застоя не идёт. */
     @ColumnInfo(defaultValue = "0") val deload: Boolean = false,
+    /** Блок с двумя тросами: те же килограммы на стеке там легче, поэтому считаем их отдельно. */
+    @ColumnInfo(defaultValue = "0") val twoCables: Boolean = false,
 )
 
 /**

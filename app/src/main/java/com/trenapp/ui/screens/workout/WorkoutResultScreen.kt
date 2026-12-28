@@ -56,7 +56,15 @@ import com.trenapp.ui.components.Block
 import com.trenapp.ui.components.onSheet
 import com.trenapp.ui.theme.Look
 import com.trenapp.ui.theme.Palette
+import com.trenapp.domain.StrengthPath
+import com.trenapp.domain.StrengthStep
+import com.trenapp.ui.components.orNull
+import com.trenapp.ui.screens.progress.LevelCard
+import com.trenapp.ui.screens.progress.LevelMoment
+import com.trenapp.ui.screens.progress.LevelMomentScreen
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -98,7 +106,17 @@ fun WorkoutResultScreen(
     val container = appContainer()
     var result by remember { mutableStateOf<WorkoutResult?>(null) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(sessionId) { result = container.workouts.result(sessionId) }
+    var steps by remember { mutableStateOf<List<StrengthStep>>(emptyList()) }
+    var moment by remember { mutableStateOf<LevelMoment?>(null) }
+    var greeted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(sessionId) {
+        val r = container.workouts.result(sessionId)
+        // Уровень — украшение: без него итоги всё равно должны открыться.
+        val path: StrengthPath? = withTimeoutOrNull(3_000) { orNull { container.strength.path.first() } }
+        steps = path?.steps?.filter { it.sessionId == sessionId && it.area != null && it.before != null }.orEmpty()
+        if (justFinished && !greeted) moment = path?.let { LevelCard.taken(it, sessionId) }
+        result = r
+    }
     var fresh by rememberSaveable { mutableStateOf(listOf<String>()) }
     var achievements by remember { mutableStateOf<List<com.trenapp.domain.Achievement>>(emptyList()) }
     LaunchedEffect(sessionId) {
@@ -116,12 +134,16 @@ fun WorkoutResultScreen(
         Box(Modifier.fillMaxSize().background(Palette.Ground))
         return
     }
+    moment?.takeIf { !greeted }?.let {
+        LevelMomentScreen(it) { greeted = true }
+        return
+    }
     // Оценки упражнений меняют result, но не нагрузку: фигуру из-за них не перерисовываем.
     val digest = remember(sessionId) { WorkoutDigest.of(r) }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Ground).navigationBarsPadding()) {
         val width = minOf(maxWidth - PagePad * 2, 440.dp)
-        val figureHeight = figureHeight(maxHeight, width, DigestFacts.rows(r).size, note = DigestFacts.note(r) != null, wraps = digestTitleWraps(r, maxWidth - PagePad * 2))
+        val figureHeight = figureHeight(maxHeight, width, DigestFacts.rows(r).size + steps.size, note = DigestFacts.note(r) != null, wraps = digestTitleWraps(r, maxWidth - PagePad * 2))
         // Отступ под клавиатуру внутри, а не снаружи: иначе от неё сжималась бы фигура.
         Column(Modifier.fillMaxSize().imePadding()) {
             // Не ленивый список: фигура и её поворот не должны пересоздаваться, когда их прокрутили за край.
@@ -129,7 +151,7 @@ fun WorkoutResultScreen(
                 Modifier.weight(1f).melt().verticalScroll(rememberScrollState()).padding(start = PagePad, end = PagePad, top = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(onSheet(12.dp)),
             ) {
-                WorkoutDigestBlock(r, digest, width, figureHeight)
+                WorkoutDigestBlock(r, digest, width, figureHeight, steps)
                 Spacer(Modifier.height(onSheet(4.dp)))
                 if (achievements.isNotEmpty()) com.trenapp.ui.screens.motivation.FreshAchievementsCard(achievements)
                 if (justFinished) {
@@ -243,7 +265,7 @@ private fun ResultRow(e: ExerciseResult, onOpen: () -> Unit, onEffort: (com.tren
         }
         TrackType.TIME -> e.sets.joinToString(", ") { t("{0} сек", it.durationSec) }
         TrackType.BODYWEIGHT_REPS -> Progression.describe(e.sets, bodyweight = true)
-        TrackType.WEIGHT_REPS -> Progression.describe(e.sets, bodyweight = false)
+        TrackType.WEIGHT_REPS -> Progression.describe(e.sets, bodyweight = false) + if (e.sets.any { it.twoCables }) t(", 2 троса") else ""
     }
     Column(
         Modifier

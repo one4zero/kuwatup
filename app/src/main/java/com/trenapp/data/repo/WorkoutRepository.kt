@@ -1,6 +1,7 @@
 package com.trenapp.data.repo
 
 import com.trenapp.i18n.k
+import com.trenapp.i18n.t
 import com.trenapp.domain.DeloadKind
 import com.trenapp.domain.Effort
 import com.trenapp.domain.ExerciseSession
@@ -55,6 +56,10 @@ data class WorkoutExercise(
     /** Нажали «Завершить упражнение» или «Пропустить». */
     val closed: Boolean = false,
 ) {
+    /** Блок с двумя тросами. */
+    val twoCables: Boolean get() = sets.any { it.twoCables }
+
+
     /** Все подходы отмечены (или лишние убраны кнопкой «Завершить упражнение»). */
     val isComplete: Boolean get() = sets.isNotEmpty() && sets.all { it.isDone }
 
@@ -380,7 +385,7 @@ class WorkoutRepository(
             val deload = if (we.sets.any { it.deload }) (if (week) DeloadKind.WEEK else DeloadKind.EXERCISE) else null
             we.order to suggestionFor(
                 we.exercise, we.sets.size, we.repsMin, we.repsMax, workout.session.id, reentry, profile, where,
-                workout.session.fasting, deload, steps, here,
+                workout.session.fasting, deload, steps, here, twoCables = we.twoCables,
             ).message
         }
     }
@@ -399,11 +404,21 @@ class WorkoutRepository(
         steps: List<com.trenapp.data.db.PlateauStepEntity> = emptyList(),
         /** Что ещё в этой тренировке. */
         here: Set<String> = emptySet(),
+        /** Тросов у блока; null — как в прошлый раз. */
+        twoCables: Boolean? = null,
     ): Suggestion {
         val setup = where.setup
         val noWeight = setup.noWeight(e)
         // С запасом: за полгода дома тренировки из зала не должны выпасть из виду.
-        val past = Past.of(e, ExerciseSession.group(dao.recentExerciseSets(e.id, sessionId, 120)), setup)
+        val all = ExerciseSession.group(dao.recentExerciseSets(e.id, sessionId, 120))
+        val same = if (twoCables == null || !e.cableChoice) ExerciseSession.sameCables(all) else all.filter { it.twoCables == twoCables }
+        if (same.isEmpty() && all.isNotEmpty()) {
+            return Suggestion(
+                null, List(sets) { repsMin },
+                if (twoCables == true) t("С двумя тросами ещё не занимались. Подберите вес, он запомнится отдельно") else t("С одним тросом ещё не занимались. Подберите вес, он запомнится отдельно"),
+            )
+        }
+        val past = Past.of(e, same, setup)
         val recent = past.sessions
         // Разгрузки в прогрессию не идут: считаем от последней обычной тренировки.
         val regular = recent.filter { !it.deload }
@@ -465,6 +480,7 @@ class WorkoutRepository(
                 incline = if (e.trackType == TrackType.CARDIO) last?.incline ?: 0.0 else 0.0,
                 level = if (e.trackType == TrackType.CARDIO) last?.level ?: 0.0 else 0.0,
                 deload = deload,
+                twoCables = e.cableChoice && last?.twoCables == true,
             )
         }
 
@@ -485,6 +501,29 @@ class WorkoutRepository(
                 dao.getSets(old.sessionId)
                     .filter { it.exerciseOrder == old.exerciseOrder && it.setIndex > old.setIndex && !it.isDone && it.weight == old.weight }
                     .forEach { dao.updateSet(it.copy(weight = new.weight)) }
+            }
+        }
+    }
+
+    /**
+     * Сколько тросов у блока. Относится ко всему упражнению, запоминается до следующего раза. Несделанным подходам
+     * ставит вес, с которым занимались на таком же блоке; если такого ещё не было, вес остаётся прежним.
+     */
+    suspend fun setCables(sessionId: Long, we: WorkoutExercise, two: Boolean) = editing.withLock {
+        db.withTransaction {
+            val session = dao.getSession(sessionId) ?: return@withTransaction
+            val sets = dao.getSets(sessionId).filter { it.exerciseOrder == we.order }
+            val undone = sets.filter { !it.isDone }
+            val program = programDao.getActive()
+            val profile = store.profile.first()
+            val s = if (undone.isEmpty()) null else suggestionFor(
+                we.exercise, sets.size, we.repsMin, we.repsMax, sessionId,
+                reentry = program != null && program.id == session.programId && reentryDaysLeft(program) > 0,
+                profile, conditions(session, profile), session.fasting, deloadFor(we.exercise, plateauDao.getAll()), plateauDao.getAll(), twoCables = two,
+            ).takeIf { it.weight != null }
+            sets.forEach { set ->
+                val fresh = if (set.isDone || s == null) set else set.copy(weight = s.weight ?: set.weight, reps = s.reps.getOrNull(sets.indexOf(set)) ?: set.reps)
+                dao.updateSet(fresh.copy(twoCables = two))
             }
         }
     }
@@ -514,6 +553,7 @@ class WorkoutRepository(
                 incline = last?.incline ?: 0.0,
                 level = last?.level ?: 0.0,
                 deload = last?.deload ?: false,
+                twoCables = last?.twoCables ?: false,
             ),
         )
     }
@@ -648,19 +688,24 @@ class WorkoutRepository(
         val groups = sets.groupBy { it.exerciseOrder }.toSortedMap().values.mapNotNull { list ->
             val e = byId[list.first().exerciseId] ?: return@mapNotNull null
             val best = list.maxOf { it.weight }
-            val before = dao.bestWeightBefore(e.id, session.startedAt)
+            val before = dao.bestWeightBefore(e.id, list.any { it.twoCables }, session.startedAt)
             val record = e.trackType == TrackType.WEIGHT_REPS && before != null && before > 0 && best > before
             ExerciseResult(e, list, record)
         }
         val dayId = session.programDayId
         val before = if (dayId == null || sets.any { it.deload }) null else dao.previousSame(dayId, session.title, session.fasting, session.startedAt)
         return WorkoutResult(
-            session, groups, before?.takeIf { comparable(it.id, dayId, ids) }?.volume?.takeIf { it > 0 },
+            session, groups, before?.takeIf { comparable(it.id, dayId, sets) }?.volume?.takeIf { it > 0 },
             home = session.home,
         )
     }
 
     /** «Верх А» есть и дома, и в зале. Дни с одним названием сравниваем, только если в них хотя бы половина упражнений общая. */
-    private suspend fun comparable(before: Long, dayId: Long?, ids: List<String>): Boolean =
-        dao.getSession(before)?.programDayId == dayId || dao.getSets(before).filter { it.isDone }.map { it.exerciseId }.toSet().let { was -> ids.count { it in was } * 2 >= ids.size }
+    private suspend fun comparable(before: Long, dayId: Long?, now: List<WorkoutSetEntity>): Boolean {
+        val was = dao.getSets(before).filter { it.isDone }.associate { it.exerciseId to it.twoCables }
+        // Блок другой — и килограммы другие.
+        if (now.any { s -> was[s.exerciseId].let { it != null && it != s.twoCables } }) return false
+        val ids = now.map { it.exerciseId }.distinct()
+        return dao.getSession(before)?.programDayId == dayId || ids.count { it in was } * 2 >= ids.size
+    }
 }

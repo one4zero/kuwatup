@@ -135,6 +135,7 @@ private fun Overview(
     val container = appContainer()
     val scope = rememberCoroutineScope()
     val insights by container.plateau.insights.collectAsStateWithLifecycle(initialValue = null)
+    val strengthPath by container.strength.path.collectAsStateWithLifecycle(initialValue = null)
     val profile by container.profileStore.profile.collectAsStateWithLifecycle(initialValue = null)
     val weights by container.body.weights.collectAsStateWithLifecycle(initialValue = null)
     val tape by container.body.measures.collectAsStateWithLifecycle(initialValue = null)
@@ -145,12 +146,13 @@ private fun Overview(
     val p = profile
     val w = weights
     val lifts = insights
+    val path = strengthPath
     val total = count
     val measures = tape
     // Список сразу целиком: иначе, вернувшись с другого экрана, он не нашёл бы прежнее место и встал бы выше.
-    if (p == null || w == null || lifts == null || total == null || recent == null || measures == null) return
+    if (p == null || w == null || lifts == null || total == null || recent == null || measures == null || path == null) return
     // Нормативы есть только для штанги, гантелей и подтягиваний: дома без них уровень не набрать, и обещать его незачем.
-    val strengthLevel = remember(lifts, p) { overall(lifts, p) }.takeIf { it.known || p.place == TrainPlace.GYM }
+    val strengthLevel = path.takeIf { it.total != null || p.place == TrainPlace.GYM }
     val current = w.lastOrNull { it.weight != null }?.weight ?: p.weightKg
     val strength = lifts.filter { it.status.trend != Trend.NEW }
 

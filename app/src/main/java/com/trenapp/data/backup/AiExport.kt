@@ -297,6 +297,7 @@ class AiExport(private val app: Application, private val db: AppDatabase, privat
                 val rests = done.map { it.restSec }.filter { it > 0 }
                 val notes = listOfNotNull(
                     t("разгрузка").takeIf { done.any { it.deload } },
+                    t("блок с двумя тросами").takeIf { done.any { it.twoCables } },
                     com.trenapp.domain.Effort.of(done.mapNotNull { it.rpe }.maxOrNull())?.title?.low(),
                 )
                 out.appendLine(

@@ -9,8 +9,10 @@ import kotlin.math.hypot
  * Половина 0 — левая, 1 — правая. x считается от оси наружу, y — сверху, в точках карты.
  *
  * @param rows строки, между которыми стоит фигура; null — от первой до последней непустой
+ * @param group мышцы с общей подписью сводятся к одной: линия ведёт в середину всей группы
  */
-class BodyGuide(private val side: BodySide, rows: IntRange? = null) {
+class BodyGuide(private val side: BodySide, rows: IntRange? = null, group: ((Muscle) -> Muscle)? = null) {
+    private val named = BodyModel.ORDER.map { group?.invoke(it) ?: it }
     val axis = side.width / 2
     val height = side.height
 
@@ -34,7 +36,7 @@ class BodyGuide(private val side: BodySide, rows: IntRange? = null) {
         if (x !in 0 until axis || y !in 0 until height) return null
         val i = index(half, x, y)
         val id = side.idAt(i)
-        return if (id == 0 || (side.ids[i].toInt() shr 5 and 7) < 5) null else BodyModel.ORDER[id - 1]
+        return if (id == 0 || (side.ids[i].toInt() shr 5 and 7) < 5) null else named[id - 1]
     }
 
     fun place(half: Int, m: Muscle): Place? = places[half][m]
@@ -110,6 +112,7 @@ data class DigestPoint(val x: Float, val y: Float)
 
 /**
  * Подпись мышцы. Число стоит на высоте [y], под ним название в одну или две строки.
+ * @param head слово вместо числа с процентом
  * @param line от числа к мышце: прямая или с одним изломом под 45°; последняя точка лежит на мышце
  */
 class DigestLabel(
@@ -122,6 +125,7 @@ class DigestLabel(
     val bottom: Float,
     val width: Float,
     val line: List<DigestPoint>,
+    val head: String? = null,
 )
 
 /** @param rest мышцы, которым подписи не досталось: они одной строкой внизу слева */
@@ -135,8 +139,10 @@ class DigestText(
     val name: Float,
     val numberWidth: (Int) -> Float,
     val nameWidth: (String) -> Float,
+    val headWidth: (String) -> Float = nameWidth,
 ) {
     val lineHeight: Float get() = name * 1.2f
+    fun width(head: String?, percent: Int) = head?.let(headWidth) ?: numberWidth(percent)
     fun height(lines: Int) = number + 2 + lineHeight * lines
 }
 
@@ -164,33 +170,38 @@ object DigestLayout {
     /**
      * @param width ширина поля, фигура стоит посередине; @param height высота фигуры от макушки до стоп
      */
-    fun plan(digest: WorkoutDigest, guide: BodyGuide, width: Float, height: Float, text: DigestText): DigestPlan {
+    fun plan(digest: FigureNotes, guide: BodyGuide, width: Float, height: Float, text: DigestText): DigestPlan {
         val percent = digest.percents.toMap()
         var chosen = choose(digest, guide)
         while (true) {
-            val rest = digest.percents.filter { (m, _) -> chosen.none { m in it } }
+            // У групп не бывает «ещё двух мышц»: что не поместилось, стоит в списке под фигурой.
+            val rest = if (digest.group != null) emptyList() else digest.percents.filter { (m, _) -> chosen.none { m in it } }
             val restTop = height - text.height(1)
-            val halves = solve(chosen, percent, guide, width, height, text, if (rest.isEmpty()) height else restTop - 14)
+            val halves = solve(digest, chosen, percent, guide, width, height, text, if (rest.isEmpty()) height else restTop - 14)
             if (halves != null) {
                 val labels = halves.flatMapIndexed { half, list ->
                     list.map { (m, o) ->
-                        DigestLabel(m, percent.getValue(m), half == 0, o.name, o.y, o.top, o.bottom, o.width, o.points.map { if (half == 0) it else DigestPoint(width - it.x, it.y) })
+                        DigestLabel(m, percent.getValue(m), half == 0, o.name, o.y, o.top, o.bottom, o.width, o.points.map { if (half == 0) it else DigestPoint(width - it.x, it.y) }, digest.head(m))
                     }
                 }
                 return DigestPlan(labels, rest, restTop)
             }
-            // Тесно (узкий экран, крупный шрифт): самая слабая из подписанных уходит в общую строку.
-            val last = digest.percents.last { (m, _) -> chosen.any { m in it } }.first
-            chosen = chosen.map { it - last }
+            // Тесно (узкий экран, крупный шрифт). Подпись, которой нет места и без соседей, уходит первой: иначе
+            // из-за неё одной убрались бы все. Если такой нет, в общую строку уходит самая слабая из подписанных.
+            val stuck = chosen.flatten().filter { m ->
+                solve(digest, chosen.map { side -> side.filter { it == m } }, percent, guide, width, height, text, height) == null
+            }
+            val out = stuck.ifEmpty { listOf(digest.percents.last { (m, _) -> chosen.any { m in it } }.first) }
+            chosen = chosen.map { it - out.toSet() }
         }
     }
 
-    private fun choose(digest: WorkoutDigest, guide: BodyGuide): List<List<Muscle>> {
+    private fun choose(digest: FigureNotes, guide: BodyGuide): List<List<Muscle>> {
         val sides = listOf(ArrayList<Muscle>(), ArrayList())
         fun area(half: Int, m: Muscle) = guide.place(half, m)?.area ?: 0
         digest.percents
             .sortedWith(compareByDescending<Pair<Muscle, Int>> { it.second }.thenByDescending { maxOf(area(0, it.first), area(1, it.first)) })
-            .filter { (m, _) -> (digest.strength[m] ?: 0f) >= SHARE - 1e-4f }
+            .filter { (m, _) -> digest.leads(m) }
             .forEach { (m, _) ->
                 val big = maxOf(area(0, m), area(1, m))
                 // Дельту и предплечье видно с обеих сторон: берём ту, где свободнее.
@@ -201,11 +212,11 @@ object DigestLayout {
         return sides
     }
 
-    private fun solve(chosen: List<List<Muscle>>, percent: Map<Muscle, Int>, guide: BodyGuide, width: Float, height: Float, text: DigestText, leftMax: Float): List<List<Pair<Muscle, Option>>>? {
+    private fun solve(digest: FigureNotes, chosen: List<List<Muscle>>, percent: Map<Muscle, Int>, guide: BodyGuide, width: Float, height: Float, text: DigestText, leftMax: Float): List<List<Pair<Muscle, Option>>>? {
         val levels = generateSequence(text.number * 0.5f) { it + STEP }.takeWhile { it < height - 6 }.toList()
         val hot = percent.keys
         val options = chosen.mapIndexed { half, list ->
-            list.associateWith { m -> levels.map { y -> option(m, percent.getValue(m), half, y, hot, guide, width, height, text, if (half == 0) leftMax else height) } }
+            list.associateWith { m -> levels.map { y -> option(digest, m, text.width(digest.head(m), percent.getValue(m)), half, y, hot, guide, width, height, text, if (half == 0) leftMax else height) } }
         }
         // Подписи слева и справа на одной высоте смотрятся спокойнее: вторая сторона подстраивается под первую.
         fun both(first: Int): Pair<Float, List<List<Pair<Muscle, Option>>>>? {
@@ -216,14 +227,14 @@ object DigestLayout {
         return listOfNotNull(both(0), both(1)).minByOrNull { it.first }?.second
     }
 
-    private fun option(m: Muscle, percent: Int, half: Int, y: Float, hot: Set<Muscle>, guide: BodyGuide, width: Float, height: Float, text: DigestText, bottomMax: Float): Option? {
+    private fun option(digest: FigureNotes, m: Muscle, number: Float, half: Int, y: Float, hot: Set<Muscle>, guide: BodyGuide, width: Float, height: Float, text: DigestText, bottomMax: Float): Option? {
         val place = guide.place(half, m) ?: return null
         val scale = height / (guide.bottom - guide.top + 1)
         val axis = width / 2
-        val number = text.numberWidth(percent)
         var best: Option? = null
-        val whole = listOf(m.title)
-        for (name in if (' ' in m.title) listOf(whole, m.title.split(' ')) else listOf(whole)) {
+        val title = digest.name(m)
+        val whole = listOf(title)
+        for (name in if (' ' in title) listOf(whole, title.split(' ')) else listOf(whole)) {
             val nameWidth = name.maxOf(text.nameWidth)
             val w = maxOf(nameWidth, number)
             val top = y - text.number * 0.5f

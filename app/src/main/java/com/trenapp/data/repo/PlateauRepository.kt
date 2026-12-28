@@ -116,7 +116,7 @@ class PlateauRepository(
         rows.groupBy { it.set.exerciseId }.mapNotNull { (id, list) ->
             val e = byId[id] ?: return@mapNotNull null
             if (e.trackType == TrackType.CARDIO || e.isInterval) return@mapNotNull null
-            val sessions = ExerciseSession.group(list)
+            val sessions = ExerciseSession.sameCables(ExerciseSession.group(list))
             val item = items.firstOrNull { it.exerciseId == id }
             // Судим по тренировкам там же, где идёт программа: дома и в зале веса разные.
             val mine = Past.of(e, sessions, setup).sessions

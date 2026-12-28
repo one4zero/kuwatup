@@ -6,6 +6,7 @@ import com.trenapp.i18n.t
 import android.app.Application
 import android.net.Uri
 import com.trenapp.data.db.AppDatabase
+import com.trenapp.data.model.Equipment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -29,7 +30,7 @@ class CsvExport(private val app: Application, private val db: AppDatabase) {
             val header = listOf(
                 t("Дата"), t("Начало"), t("Тренировка"), t("Длительность, мин"), t("Пауза, мин"), t("Упражнение"), t("Подход"),
                 t("Вес, кг"), t("Повторы"), t("Время, сек"), t("Скорость, км/ч"), t("Наклон, %"), t("Уровень"), t("Дистанция, км"),
-                t("Отдых после, сек"), t("Объём, кг"), t("Пульс средний"), t("Пульс макс."), t("Как прошло"), t("Разгрузка"), t("Пост"),
+                t("Отдых после, сек"), t("Объём, кг"), t("Пульс средний"), t("Пульс макс."), t("Как прошло"), t("Разгрузка"), t("Пост"), t("Тросов у блока"),
             )
             val out = StringBuilder("\uFEFF")
             out.append(header.joinToString(I18n.listSeparator) { cell(it) }).append("\r\n")
@@ -60,6 +61,7 @@ class CsvExport(private val app: Application, private val db: AppDatabase) {
                     com.trenapp.domain.Effort.of(r.rpe)?.title?.low().orEmpty(),
                     if (r.deload) t("да") else "",
                     if (r.fasting) t("да") else "",
+                    if (r.twoCables) "2" else if (r.equipment == Equipment.CABLE.name) "1" else "",
                 )
                 out.append(cells.joinToString(I18n.listSeparator) { cell(it) }).append("\r\n")
             }

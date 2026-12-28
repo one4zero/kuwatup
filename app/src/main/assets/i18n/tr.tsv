@@ -64,6 +64,7 @@ KuwatUp читает только пульс и использует его то
 +{0} кг × {1}	+{0} kg × {1}
 {0} с	{0} sn
 разгрузка	deload
+блок с двумя тросами	çift kablolu makine
 . Отдых: {0} с	. Dinlenme: {0} sn
 Тоннаж: {0} кг.	Toplam hacim: {0} kg.
 {0} км	{0} km
@@ -117,6 +118,7 @@ KuwatUp читает только пульс и использует его то
 Как прошло	Nasıl geçti
 Разгрузка	Deload
 Пост	Oruç
+Тросов у блока	Kablo sayısı
 Не удалось открыть файл для записи	Dosya yazmak için açılamadı
 Грудь	Göğüs
 Спина	Sırt
@@ -224,6 +226,8 @@ EZ-гриф	EZ bar
 Сладости и снеки	Tatlılar ve atıştırmalıklar
 Напитки	İçecekler
 Свободная тренировка	Serbest antrenman
+С двумя тросами ещё не занимались. Подберите вес, он запомнится отдельно	Çift kabloyla henüz çalışmadınız. Ağırlığı siz seçin, ayrı olarak hatırlanır
+С одним тросом ещё не занимались. Подберите вес, он запомнится отдельно	Tek kabloyla henüz çalışmadınız. Ağırlığı siz seçin, ayrı olarak hatırlanır
 Аккаунт удалён. Записи остались на этом телефоне	Hesap silindi. Kayıtlar bu telefonda kaldı
 Вход больше не действует. Войдите снова	Oturum artık geçerli değil. Yeniden giriş yapın
 Попробуйте войти ещё раз	Yeniden giriş yapmayı deneyin
@@ -746,6 +750,7 @@ JSON не читается: проверьте скобки, кавычки и �
 меньше 0,01	<0,01
 витамин {0}	vitamin {0}
 витамины {0}	{0} vitaminleri
+, 2 троса	, 2 kablo
 Норма воды	Su hedefi
 Норма белка	Protein hedefi
 Калории в норме	Kalori hedefi
@@ -955,6 +960,7 @@ JSON не читается: проверьте скобки, кавычки и �
 спина	sırt
 плечи	omuz
 руки	kol
+Начало~~ниже первого уровня силы	Henüz seviye yok
 До 18 лет — только с врачом	18 yaşından önce yalnızca doktorla
 В вашем возрасте основа — обычная еда, сон и белок из продуктов. Креатин, кофеин и спортивные добавки обсудите с врачом.	Sizin yaşınızda temel olan normal yemek, uyku ve besinlerden gelen proteindir. Kreatin, kafein ve sporcu takviyelerini doktorunuzla konuşun.
 Креатин моногидрат: 3–5 г в день	Kreatin monohidrat: günde 3–5 g
@@ -1117,6 +1123,7 @@ EPA и DHA вместе	EPA ve DHA toplamı
 Пора	Başla
 Пауза	Mola
 Таймер тренировки KuwatUp. Нажмите, чтобы открыть	KuwatUp antrenman sayacı. Açmak için dokunun
+Куда ушла нагрузка: 	Yükün dağılımı: 
 Подходов {0} из {1}	Set {0} / {1}
 {0}: пауза	{0}: mola
 {0}. Откройте, чтобы продолжить	{0}. Devam etmek için açın
@@ -1177,7 +1184,6 @@ EPA и DHA вместе	EPA ve DHA toplamı
 сзади	arka
 ещё {0} {1}	{0} {1} daha
 мышца|мышцы|мышц	kas|kas
-Куда ушла нагрузка: 	Yükün dağılımı: 
 Фигуру можно повернуть	Figürü döndürebilirsiniz
 Свернуть список мышц	Kas listesini daralt
 Показать список	Listeyi göster
@@ -1212,6 +1218,7 @@ EPA и DHA вместе	EPA ve DHA toplamı
 Рекорды	Rekorlar
 Сравнение	Karşılaştırma
 Вес тела	Vücut ağırlığı
+Результаты	Sonuçlar
 Добавить своё: ощущения, мысли	Kendi notunuzu ekleyin: hisler, düşünceler
 Фигура: Écorché, BodyParts3D © DBCLS, Z-Anatomy, с изменениями. CC BY-SA 4.0, github.com/Charleeh/ecorche	Figür: Écorché, BodyParts3D © DBCLS, Z-Anatomy, değiştirilmiştir. CC BY-SA 4.0, github.com/Charleeh/ecorche
 {0}: меньше	{0}: azalt
@@ -1263,6 +1270,8 @@ EPA и DHA вместе	EPA ve DHA toplamı
 Техника	Teknik
 Тренировок с этим упражнением пока нет	Bu egzersizle henüz antrenman yok
 После первой здесь появятся рабочие веса, рекорды и подсказки, если прогресс встанет.	İlkinden sonra burada çalışma ağırlıkları, rekorlar ve ilerleme durursa öneriler görünür.
+1 трос	1 kablo
+2 троса	2 kablo
 {0} {1}. Сравнивать по весу здесь нечего: смотрите время и пульс в истории.	{0} {1}. Burada ağırlık karşılaştırılmaz: süreye ve nabza geçmişten bakın.
 Интервалы	İnterval
 {0} {1}. Рост здесь не считаем: смотрите время в истории.	{0} {1}. Burada artış hesaplanmaz: süreye geçmişten bakın.
@@ -1282,7 +1291,6 @@ EPA и DHA вместе	EPA ve DHA toplamı
 Оставить	Kalsın
 {0} кг	{0} kg
 Уровень силы	Kuvvet seviyesi
-Начало~~ниже первого уровня силы	Henüz seviye yok
 Лучший подход {0}	En iyi set {0}
 Расчётный максимум {0} кг	Tahmini maksimum {0} kg
 {0}. Выше уровней нет.	{0}. Daha yüksek seviye yok.
@@ -2081,22 +2089,38 @@ Android при этом пишет «KuwatUp поверх других прил�
 Итоги тренировки	Antrenman özeti
 Белок {0}, жиры {1}, углеводы {2} г. Норма {3} ккал	Protein {0}, yağ {1}, karbonhidrat {2} g. Hedef {3} kcal
 , день ещё идёт	, gün henüz bitmedi
+Путь от «{0}» занял {1}	“{0}” seviyesinden bu yana: {1}
+К итогам	Sonuçlara geç
 {0} кг	{0} kg
 Общий уровень появится, когда будут подходы ещё по {0} {1}. Подойдут любые: 	Genel seviye, {0} {1} daha çalıştırıldığında görünür. Şunlardan herhangi biri olur: 
 группе	kas grubu
 группам	kas grubu
 Выше уровней нет.	Daha yüksek seviye yok.
 До «{0}» пройдено {1} %.	“{0}” seviyesine ilerleme: %{1}.
-Отстаёт {0}: с ней	Geride kalan bölge {0}: onu geliştirince
-Отстают {0}: с ними	Geride kalan bölge {0}: onu geliştirince
-До «{0}» пройдено {1} %. {2} общий уровень вырастет быстрее всего.	“{0}” seviyesine ilerleme: %{1}. {2} genel seviye en hızlı yükselir.
-По лучшим подходам за 16 недель и вашему весу {0} кг	Son 16 haftanın en iyi setlerine ve {0} kg vücut ağırlığınıza göre
+Сейчас {0}.	Şu an {0}.
+Ещё {0}, и {1} вернёт «{2}».	{0} daha: {1} yeniden “{2}” olur.
+Ещё {0}, и {1} вернут «{2}».	{0} daha: {1} yeniden “{2}” olur.
+Ещё {0}, и {1} получит «{2}».	{0} daha: {1} “{2}” olur.
+Ещё {0}, и {1} получат «{2}».	{0} daha: {1} “{2}” olur.
+Ближайшая цель: {0} {1}.	Sıradaki hedef: {0}, {1}.
+Это лучший уровень за всё время. Сейчас {0}.	Bu, tüm zamanların en iyi seviyesi. Şu an: {0}.
+вы здесь	buradasınız
+Внутри уровня три ступени: I, II и III. Взятый уровень не отнимается, даже если был перерыв.	Her seviyede üç basamak var: I, II ve III. Ulaştığınız seviye, ara verseniz bile geri alınmaz.
+Килограммы на этом экране — максимум на один раз. Приложение считает его по вашим подходам до 15 повторов. Ступени посчитаны по открытым результатам соревнований OpenPowerlifting среди людей 18–39 лет, для тренажёров их нет.	Bu ekrandaki kilogramlar tek tekrar maksimumunuzdur. Uygulama bunu 15 tekrara kadar olan setlerinizden hesaplar. Seviyeler OpenPowerlifting'in 18–39 yaş arası kişilere ait açık yarışma sonuçlarından hesaplanmıştır, makineler için yoktur.
+Ближайшая цель	Sıradaki hedef
+Хватит одного подхода: {0} кг на {1} {2}.	Tek set yeter: {0} kg ile {1} {2}.
+Как росла сила	Kuvvetiniz nasıl arttı
+Общий уровень	Genel seviye
+Показать все	Tümünü göster
+Общий уровень вырос: {0}, теперь {1}	Genel seviye {0} iken {1} oldu
 Из чего сложился	Nelerden oluşuyor
+Отстаёт {0}: с ней общий уровень вырастет быстрее всего.	Geride kalan: {0}. Genel seviyeyi en hızlı bu yükseltir.
+Отстают {0}: с ними общий уровень вырастет быстрее всего.	Geride kalan: {0}. Genel seviyeyi en hızlı bu yükseltir.
 Подойдут {0}	Uygun olanlar: {0}
 нет данных	veri yok
-, до «{0}» ещё {1}	, “{0}” için {1} daha
-вы здесь	buradasınız
-Килограммы на этом экране — максимум на один раз. Приложение считает его по вашим подходам до 15 повторов. Ступени посчитаны по открытым результатам соревнований OpenPowerlifting среди людей 18–39 лет, для тренажёров их нет.	Bu ekrandaki kilogramlar tek tekrar maksimumunuzdur. Uygulama bunu 15 tekrara kadar olan setlerinizden hesaplar. Seviyeler OpenPowerlifting'in 18–39 yaş arası kişilere ait açık yarışma sonuçlarından hesaplanmıştır, makineler için yoktur.
+За 16 недель подходов не было	16 haftadır set yok
+{0}, ещё {1} до ступени «{2}»	{0}, “{2}” için {1} daha
+. Сейчас {0}	. Şu an {0}
 Сколько нужно при вашем весе {0} кг, за один раз. У гантелей вес одной.	{0} kg vücut ağırlığınız için tek tekrarda gereken ağırlık. Dambılda tek dambılın ağırlığıdır.
 Подходов пока нет	Henüz set yok
 Есть, у вас {0}	Tamam, sizde {0}
@@ -2108,6 +2132,11 @@ Android при этом пишет «KuwatUp поверх других прил�
 Пройден	Geçildi
 Осталось {0}	Kalan {0}
 повтор|повтора|повторов	tekrar|tekrar
+Новый уровень: {0}	Yeni seviye: {0}
+Ваш уровень силы	Kuvvet seviyeniz
+Новый уровень силы	Yeni kuvvet seviyesi
+Поделиться уровнем	Seviyeni paylaş
+KuwatUp-уровень	KuwatUp-seviye
 Пн	Pzt
 Вт	Sal
 Ср	Çar
@@ -2339,6 +2368,8 @@ Android при этом пишет «KuwatUp поверх других прил�
 столько же	aynı
 отдых между подходами в среднем {0}	setler arası dinlenme ortalama {0}
 пауза {0} мин, в длительность не входит	mola {0} dk, süreye dahil değil
+Новый уровень, {0}	Yeni seviye, {0}
+Новая ступень, {0}	Yeni basamak, {0}
 Поделиться тренировкой	Antrenmanı paylaş
 KuwatUp-тренировка-{0}	KuwatUp-antrenman-{0}
 Картинка с итогами тренировки «{0}»	“{0}” antrenmanının özet görseli

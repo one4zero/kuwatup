@@ -151,7 +151,7 @@ class SyncStore(private val sql: SyncSql) {
                 if (before != null && !other && before[MICROS] != "") {
                     sql.exec("UPDATE sync_rows SET ${SyncSchema.TOUCH} WHERE tbl = 'foods' AND uid = ?", uid)
                 }
-                // Так же с местом программы и тренировки: старая версия отправила их без него.
+                // Так же с местом программы и тренировки и со вторым тросом: старая версия отправила их без него.
                 PLACE[t.name]?.takeIf { !row.value.has(it) && it in columnsOf(t.name) }?.let { column ->
                     if (sql.query("SELECT 1 AS x FROM ${t.name} WHERE id = ? AND $column NOT IN ('', 0)", id).isNotEmpty()) {
                         sql.exec("UPDATE sync_rows SET ${SyncSchema.TOUCH} WHERE tbl = ? AND uid = ?", t.name, uid)
@@ -352,8 +352,8 @@ class SyncStore(private val sql: SyncSql) {
         /** Чьим удалением опустошается документ. */
         private val ROOTS = mapOf("programs" to "p-", "workout_sessions" to "w-", "foods" to "f-")
 
-        /** Где записано место. Пусто или 0 — зал. */
-        private val PLACE = mapOf("programs" to "place", "workout_sessions" to "home")
+        /** Что старые версии отправляют без этого столбца: место (пусто или 0 — зал) и второй трос у блока. */
+        private val PLACE = mapOf("programs" to "place", "workout_sessions" to "home", "workout_sets" to "twoCables")
 
         private val TABLES = listOf(
             Table("programs", "'p-' || ${uid("programs", "r.id")}"),

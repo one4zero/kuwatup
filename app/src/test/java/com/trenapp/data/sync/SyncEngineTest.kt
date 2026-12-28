@@ -63,7 +63,7 @@ class SyncEngineTest {
         }
     }
 
-    /** @param old приложение 1.4: о витаминах у продуктов и о месте программы оно ещё не знает */
+    /** @param old приложение 1.4: о витаминах у продуктов, о месте программы и о тросах оно ещё не знает */
     private inner class Phone(
         private val api: PartsApi,
         private val session: Session = Session("u", "", "", "", "", Long.MAX_VALUE),
@@ -78,6 +78,7 @@ class SyncEngineTest {
                     s.executeUpdate("ALTER TABLE foods DROP COLUMN micros")
                     listOf("place", "gear", "accent").forEach { s.executeUpdate("ALTER TABLE programs DROP COLUMN $it") }
                     listOf("home", "dumbbells").forEach { s.executeUpdate("ALTER TABLE workout_sessions DROP COLUMN $it") }
+                    s.executeUpdate("ALTER TABLE workout_sets DROP COLUMN twoCables")
                 }
             }
         }
@@ -101,6 +102,7 @@ class SyncEngineTest {
         fun upgrade() {
             exec(AppDatabase.MICROS_COLUMN)
             AppDatabase.SETUP_COLUMNS.forEach { exec(it) }
+            exec(AppDatabase.CABLES_COLUMN)
             install()
             store = SyncStore(this)
         }
@@ -565,6 +567,31 @@ class SyncEngineTest {
         listOf(b, Phone(cloud).apply { sync() }).forEach { p ->
             assertEquals(listOf("HOME", "BAND", "LOWER"), listOf("place", "gear", "accent").map { p.one("SELECT $it FROM programs") })
             assertEquals(listOf<Any?>(1L, "легко"), listOf("home", "note").map { p.one("SELECT $it FROM workout_sessions") })
+        }
+        val commits = cloud.commits
+        a.sync()
+        b.sync()
+        assertEquals("телефоны не перекидываются одной записью", commits, cloud.commits)
+    }
+
+    @Test
+    fun `подход, исправленный на старой версии, второй трос не теряет`() {
+        val cloud = FakeCloud()
+        val a = Phone(cloud)
+        val b = Phone(cloud, old = true)
+        a.workout("Спина", 2)
+        a.exec("UPDATE workout_sets SET twoCables = 1")
+        a.sync()
+        b.sync()
+        Thread.sleep(5)
+        b.exec("UPDATE workout_sets SET reps = 12")
+        b.sync()
+        a.sync()
+        b.sync()
+        b.upgrade()
+        b.sync()
+        listOf(a, b, Phone(cloud).apply { sync() }).forEach { p ->
+            assertEquals(listOf<Any?>(2L, 12L), listOf(p.one("SELECT count(*) FROM workout_sets WHERE twoCables = 1"), p.one("SELECT min(reps) FROM workout_sets")))
         }
         val commits = cloud.commits
         a.sync()

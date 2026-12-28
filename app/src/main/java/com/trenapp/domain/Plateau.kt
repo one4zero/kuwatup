@@ -46,12 +46,17 @@ data class ExerciseSession(
 ) {
     /** Облегчённая тренировка (разгрузка): в прогрессию не идёт. */
     val deload: Boolean get() = sets.any { it.deload }
+    /** Блок был с двумя тросами. */
+    val twoCables: Boolean get() = sets.any { it.twoCables }
     val effort: Effort? get() = Effort.of(sets.mapNotNull { it.rpe }.maxOrNull())
 
     /** Обычная тренировка, по которой можно судить о силе. */
     val regular: Boolean get() = !deload && !fasting
 
     companion object {
+        /** Тренировки с таким же блоком, как в последней: сравнивать можно только их. */
+        fun sameCables(list: List<ExerciseSession>): List<ExerciseSession> = list.lastOrNull()?.let { last -> list.filter { it.twoCables == last.twoCables } }.orEmpty()
+
         /** Строки из базы — в тренировки, от старых к новым. */
         fun group(rows: List<ExerciseSetRow>): List<ExerciseSession> =
             rows.groupBy { it.set.sessionId }.map { (id, list) ->
