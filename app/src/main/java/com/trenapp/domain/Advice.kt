@@ -32,11 +32,13 @@ object ProgramAdvisor {
     fun accentText(accent: Accent): String = when (accent) {
         Accent.EVEN -> ""
         Accent.LOWER -> ". " + k("Акцент: ноги и ягодицы")
+        Accent.LOWER_ABS -> ". " + k("Акцент: ноги, ягодицы и пресс")
         Accent.UPPER -> ". " + k("Акцент: верх тела")
     }
 
-    /** Упражнений только на руки без гантелей нет, и лучше сказать об этом сразу. */
-    fun armsText(setup: Setup): String = if (setup.noDumbbells) ". " + k("Без гантелей руки работают вместе с грудью и спиной") else ""
+    /** Стоит в описаниях программ, собранных до 1.9.0. Новые его не пишут, но переводить на экране нужно и эти. */
+    @Suppress("unused")
+    private val old = k("Без гантелей руки работают вместе с грудью и спиной")
 
     fun repScheme(goal: Goal, setup: Setup): String = if (setup.home) homeScheme(goal, setup) else when (goal) {
         Goal.STRENGTH -> k("Первое базовое 4–6 повторений, остальные базовые 6–8, изоляция 8–12")

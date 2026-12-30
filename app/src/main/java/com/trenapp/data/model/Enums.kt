@@ -89,8 +89,12 @@ enum class HomeGear(private val ruTitle: String) {
 enum class Accent(internal val ruTitle: String, private val ruShort: String) {
     EVEN(k("без акцента"), k("Ровно")),
     LOWER(k("ноги и ягодицы"), k("Ноги и ягодицы")),
+    LOWER_ABS(k("ноги, ягодицы и пресс"), k("Ноги, ягодицы, пресс")),
     UPPER(k("верх тела"), k("Верх")),
     ;
+
+    /** Главное в программе — ноги и ягодицы, с прессом или без. */
+    val legs: Boolean get() = this == LOWER || this == LOWER_ABS
 
     val title: String get() = tr(ruTitle)
     val short: String get() = tr(ruShort)

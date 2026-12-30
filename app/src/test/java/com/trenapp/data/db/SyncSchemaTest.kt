@@ -117,7 +117,6 @@ class SyncSchemaTest {
 
     @Test
     fun `прежние подходы остаются с одним тросом`() {
-        assertEquals(14, AppDatabase.VERSION)
         val c = open(13).apply { fillOld(); install() }
         val before = c.rows("SELECT * FROM workout_sets")
         assertTrue(before.isNotEmpty())
@@ -127,6 +126,22 @@ class SyncSchemaTest {
         assertEquals(columns(open(14)), columns(c))
         assertEquals(before, c.rows("SELECT * FROM workout_sets").map { it.dropLast(1) })
         assertEquals("0", c.one("SELECT max(twoCables) FROM workout_sets"))
+    }
+
+    @Test
+    fun `прежние программы остаются собранными по прежним правилам`() {
+        assertEquals(15, AppDatabase.VERSION)
+        val c = open(14).apply { fillOld(); install() }
+        val before = c.rows("SELECT * FROM programs")
+        val at = c.sync("programs", 1)
+        assertTrue(before.isNotEmpty())
+        c.run(AppDatabase.RULES_COLUMN)
+        assertTrue(c.install().isNotEmpty())
+        fun columns(x: Connection) = x.rows("PRAGMA table_info(programs)").map { it.drop(1) }.toSet()
+        assertEquals(columns(open(15)), columns(c))
+        assertEquals(before, c.rows("SELECT * FROM programs").map { it.dropLast(1) })
+        assertEquals("0", c.one("SELECT max(rules) FROM programs"))
+        assertEquals(at, c.sync("programs", 1))
     }
 
     @Test
@@ -267,7 +282,7 @@ class SyncSchemaTest {
         }
         assertEquals(listOf("2", "2", "1"), (1L..3L).map { old.sync("foods", it)!![1] })
         // Второй поставил приложение с нуля.
-        val fresh = open(14).apply { install() }
+        val fresh = open(15).apply { install() }
         fresh.quietly { listOf("rice", "beer", "egg").forEach { fresh.add("foods", "seedKey" to it, "name" to it) } }
         assertEquals(listOf(listOf("seed-rice", "1"), listOf("seed-beer", "1"), listOf("seed-egg", "1")), (1L..3L).map { fresh.sync("foods", it)!!.take(2) })
         // Обновление встроенной базы время не двигает, правка человека — двигает.
@@ -311,7 +326,7 @@ class SyncSchemaTest {
         c.run("UPDATE water_entries SET cup = 'своя'")
         assertNotEquals("8100", c.sync("water_entries", 1)!![1])
         // Новая установка: база сразу версии 10, без записей.
-        val fresh = open(14)
+        val fresh = open(15)
         assertTrue(fresh.install().isNotEmpty())
         assertEquals("0", fresh.one("SELECT count(*) FROM sync_rows"))
         fresh.fillOld()

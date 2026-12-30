@@ -56,6 +56,8 @@ data class ProgramEntity(
     @ColumnInfo(defaultValue = "") val place: String = "",
     @ColumnInfo(defaultValue = "") val gear: String = "",
     @ColumnInfo(defaultValue = "") val accent: String = "",
+    /** По каким правилам собрана, см. ProgramGenerator.RULES. 0 — до 1.9.0. */
+    @ColumnInfo(defaultValue = "0") val rules: Int = 0,
 ) {
     val name: String get() = tr(ruName)
     val description: String get() = tr(ruDescription)

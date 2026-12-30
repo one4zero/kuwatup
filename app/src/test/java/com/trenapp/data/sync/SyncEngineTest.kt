@@ -76,7 +76,7 @@ class SyncEngineTest {
                 create().forEach(s::executeUpdate)
                 if (old) {
                     s.executeUpdate("ALTER TABLE foods DROP COLUMN micros")
-                    listOf("place", "gear", "accent").forEach { s.executeUpdate("ALTER TABLE programs DROP COLUMN $it") }
+                    listOf("place", "gear", "accent", "rules").forEach { s.executeUpdate("ALTER TABLE programs DROP COLUMN $it") }
                     listOf("home", "dumbbells").forEach { s.executeUpdate("ALTER TABLE workout_sessions DROP COLUMN $it") }
                     s.executeUpdate("ALTER TABLE workout_sets DROP COLUMN twoCables")
                 }
@@ -103,6 +103,7 @@ class SyncEngineTest {
             exec(AppDatabase.MICROS_COLUMN)
             AppDatabase.SETUP_COLUMNS.forEach { exec(it) }
             exec(AppDatabase.CABLES_COLUMN)
+            exec(AppDatabase.RULES_COLUMN)
             install()
             store = SyncStore(this)
         }

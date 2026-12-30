@@ -205,6 +205,7 @@ class ProgramRepository(
             place = setup.place.name,
             gear = ProgramFit.gearKey(setup.gear),
             accent = setup.accent.name,
+            rules = ProgramGenerator.RULES,
         )
         val days = generated.days.mapIndexed { i, d ->
             ProgramDayEntity(programId = 0, dayIndex = i, ruName = d.name, ruFocus = d.focus) to

@@ -73,7 +73,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "trenapp.db"
-        const val VERSION = 14
+        const val VERSION = 15
 
         /** 1 → 2: вода в напитках и в записях дневника. */
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -212,6 +212,13 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(CABLES_COLUMN)
         }
 
+        /** По каким правилам собрана программа. Прежние остаются с нулём: их предложим пересобрать. */
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(RULES_COLUMN)
+        }
+
+        internal const val RULES_COLUMN = "ALTER TABLE programs ADD COLUMN rules INTEGER NOT NULL DEFAULT 0"
+
         internal const val CABLES_COLUMN = "ALTER TABLE workout_sets ADD COLUMN twoCables INTEGER NOT NULL DEFAULT 0"
 
         internal val SETUP_COLUMNS = listOf("place", "gear", "accent").map { "ALTER TABLE programs ADD COLUMN $it TEXT NOT NULL DEFAULT ''" } +
@@ -242,7 +249,7 @@ abstract class AppDatabase : RoomDatabase() {
         /** @param name другое имя — для пробы: открывается ли файл резервной копии */
         fun create(context: Context, name: String = NAME): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15)
                 .addCallback(object : Callback() {
                     override fun onOpen(db: SupportSQLiteDatabase) = SyncSchema.install(db)
                 })

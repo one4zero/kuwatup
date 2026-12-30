@@ -53,10 +53,11 @@ data class GeneratedProgram(
 /**
  * Собирает программу из встроенной базы упражнений. Каждый день задан списком
  * мест в порядке важности ([GymDays], [HomeDays]); на каждое место есть несколько упражнений,
- * берётся первое доступное. Новичкам достаются первые 5 мест, среднему
- * уровню 6, опытным 7. Акцент добавляет в день ещё одно упражнение.
+ * берётся первое доступное. Сколько мест достаётся человеку, решает [slots]. Акцент добавляет в день ещё одно упражнение.
  */
 object ProgramGenerator {
+    /** Номер правил сборки. Поднять, когда программы заметно меняются: собранные раньше приложение предложит пересобрать. */
+    const val RULES = 1
 
     fun generate(
         goal: Goal,
@@ -70,12 +71,9 @@ object ProgramGenerator {
     ): GeneratedProgram {
         val byId = available.filter { HomeKit.fits(it, setup) }.associateBy { it.id }
         val beginner = experience == Experience.BEGINNER
-        val slotCount = when (experience) {
-            Experience.BEGINNER -> 5
-            Experience.INTERMEDIATE -> 6
-            Experience.ADVANCED -> 7
-        }
-        val templates = if (setup.home) HomeDays.of(daysPerWeek, setup.accent) else GymDays.of(daysPerWeek, setup.accent, goal)
+        // Трудные упражнения для опытных среднему уровню тоже рано: берём следующее в том же месте.
+        fun hard(e: Exercise) = tooMuch(e) || (experience != Experience.ADVANCED && e.level == Level.ADVANCED)
+        val templates = if (setup.home) HomeDays.of(daysPerWeek, setup.accent) else GymDays.of(daysPerWeek, goal)
         // Дома под полом соседи: прыжков программа не ставит.
         val quiet = limits.lowImpactOnly || setup.home
         val finishers = if (limits.intervalsAllowed) finisherDays(goal, templates.size, setup.home) else emptySet()
@@ -86,20 +84,19 @@ object ProgramGenerator {
                 val own = (if (beginner) slot.beginner else null) ?: slot.ids.toList()
                 // Дома новичку трудный вариант взамен простого не подходит: там он не легче, а другой.
                 val free = (if (setup.home) own else own + slot.ids).filter { it in byId && it !in used }
-                (free.firstOrNull { !tooMuch(byId.getValue(it)) } ?: free.firstOrNull())?.let { used += it; byId.getValue(it) }
-            }.take(slotCount)
+                (free.firstOrNull { !hard(byId.getValue(it)) } ?: free.firstOrNull())?.let { used += it; byId.getValue(it) }
+            }.take(slots(experience, t.kind))
         }
-        val week = if (setup.accent == Accent.EVEN) AccentWeek(base, base.map { null }) else {
-            AccentPlan(setup.accent) { plan(it, goal, experience, setup = setup).sets }.apply(base, templates.map { t ->
-                t.extra(setup.accent).mapNotNull(byId::get).filter { !tooMuch(it) && (!beginner || it.level == Level.BEGINNER) }
-            }, templates.map { it.extra(setup.accent).isNotEmpty() })
+        fun planned(day: List<Exercise>) = planDay(day, goal, experience, daysPerWeek, setup)
+        val week = if (setup.accent == Accent.EVEN) AccentWeek(base, base.map { emptySet() }) else {
+            fun ready(ids: List<String>) = ids.mapNotNull(byId::get).filter { !hard(it) && (!beginner || it.level == Level.BEGINNER) }
+            AccentPlan(setup.accent) { day -> planned(day).map { it.sets } }
+                .apply(base, templates.map { ready(it.extra(setup.accent)) }, templates.map { it.extra(setup.accent).isNotEmpty() }, ready(ABS))
         }
         val chosen = week.days
         val days = templates.mapIndexed { index, t ->
             val used = chosen[index].map { it.id }.toSet()
-            val items = chosen[index].mapIndexed { order, e ->
-                plan(e, goal, experience, firstCompound = order == 0, setup = setup).let { if (e.id == week.more[index]) it.copy(sets = it.sets + 1) else it }
-            }
+            val items = planned(chosen[index]).map { if (it.exerciseId in week.more[index]) it.copy(sets = it.sets + 1) else it }
             val finisher = if (index in finishers) {
                 val options = finisherOptions(t.kind, quiet).filter { it in byId && it !in used }
                 // Разные дни получают разные упражнения, чтобы интервалы не надоедали.
@@ -130,9 +127,38 @@ object ProgramGenerator {
         return GeneratedProgram(
             // В базу текст идёт по-русски, целыми кусками: так его переводит tr().
             name = "$splitName, " + I18n.fill(ruForm(daysPerWeek, k("{0} день в неделю"), k("{0} дня в неделю"), k("{0} дней в неделю")), arrayOf(daysPerWeek)),
-            description = ProgramAdvisor.repScheme(goal, setup) + intervals + ProgramAdvisor.accentText(setup.accent) + ProgramAdvisor.armsText(setup),
+            description = ProgramAdvisor.repScheme(goal, setup) + intervals + ProgramAdvisor.accentText(setup.accent),
             days = days,
         )
+    }
+
+    /** Чем добавить пресс при акценте на него: сначала то, где можно прибавлять вес. */
+    private val ABS = listOf("cable_crunch", "hanging_leg_raise", "crunch", "plank")
+
+    /**
+     * Сколько упражнений в дне: новичку 5, среднему уровню 6, опытному 7. В днях с ногами и на всё тело новичку и среднему
+     * на одно больше: крупные мышцы занимают там все места, и на икры, пресс и бёдра не оставалось ничего.
+     */
+    internal fun slots(experience: Experience, kind: DayKind): Int = when (experience) {
+        Experience.BEGINNER -> 5
+        Experience.INTERMEDIATE -> 6
+        Experience.ADVANCED -> 7
+    } + if (kind != DayKind.UPPER && experience != Experience.ADVANCED) 1 else 0
+
+    /**
+     * Подходы, повторы и отдых целого дня. Опытному в зале по 4 подхода достаётся первым двум базовым, дальше по 3: иначе
+     * тренировка тянется за час, а мышца получает за раз больше, чем ей помогает. Дома и при двух тренировках в неделю объёма
+     * и так немного: там по 4 во всех базовых, пока акцент на ноги не довёл день до восьми упражнений. Отдых по три минуты
+     * ради силы в зале тоже нужен только первым двум.
+     */
+    private fun planDay(day: List<Exercise>, goal: Goal, experience: Experience, days: Int, setup: Setup): List<PlannedItem> {
+        var heavy = 0
+        return day.mapIndexed { order, e ->
+            val item = plan(e, goal, experience, firstCompound = order == 0, setup = setup)
+            if (e.mechanic != Mechanic.COMPOUND || ++heavy <= 2) return@mapIndexed item
+            val short = (day.size > 7 && setup.accent.legs) || (days > 2 && !setup.home)
+            item.copy(sets = if (short) item.sets.coerceAtMost(3) else item.sets, restSec = if (setup.home) item.restSec else item.restSec.coerceAtMost(120))
+        }
     }
 
     /**
@@ -188,11 +214,12 @@ object ProgramGenerator {
         else -> false
     }
 
+    /** После часа с весами — недолго: остальную ходьбу лучше оставить на дни без тренировки. */
     private fun cardioItem(e: Exercise, goal: Goal) = PlannedItem(
         exerciseId = e.id,
         sets = 1,
-        repsMin = if (goal == Goal.FAT_LOSS) 25 else 20,
-        repsMax = if (goal == Goal.FAT_LOSS) 40 else 30,
+        repsMin = 15,
+        repsMax = if (goal == Goal.FAT_LOSS) 30 else 20,
         restSec = 0,
     )
 

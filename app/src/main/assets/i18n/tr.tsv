@@ -169,6 +169,8 @@ EZ-гриф	EZ bar
 Ровно	Dengeli
 ноги и ягодицы	bacak ve kalça
 Ноги и ягодицы	Bacak ve kalça
+ноги, ягодицы и пресс	bacak, kalça ve karın
+Ноги, ягодицы, пресс	Bacak, kalça, karın
 верх тела	üst vücut
 Верх	Üst vücut
 Базовое	Temel
@@ -307,6 +309,7 @@ Google не передал вход. Попробуйте ещё раз	Google g
 Верх / низ + Тяни / толкай / ноги	Üst / alt + İtiş / çekiş / bacak
 Тяни / толкай / ноги ×2	İtiş / çekiş / bacak ×2
 Акцент: ноги и ягодицы	Odak: bacak ve kalça
+Акцент: ноги, ягодицы и пресс	Odak: bacak, kalça ve karın
 Акцент: верх тела	Odak: üst vücut
 Без гантелей руки работают вместе с грудью и спиной	Dambıl olmadan kollar göğüs ve sırtla birlikte çalışır
 Первое базовое 4–6 повторений, остальные базовые 6–8, изоляция 8–12	İlk temel egzersiz 4–6 tekrar, diğer temel egzersizler 6–8, izole egzersizler 8–12
@@ -2282,7 +2285,9 @@ KuwatUp-уровень	KuwatUp-seviye
 Продолжить идущую тренировку	Süren antrenmana dön
 Начать эту тренировку	Bu antrenmanı başlat
 секунда|секунды|секунд	saniye|saniye
+Программы стали полнее	Programlar artık daha kapsamlı
 Данные профиля изменились	Profil verileri değişti
+Мышцы нагружены ровнее: больше внимания икрам, рукам и бёдрам. Пересобрать вашу? История тренировок останется, ручные замены упражнений в программе сбросятся.	Yük kaslara daha dengeli dağıtıldı; baldır, kol ve uyluklara daha çok yer verildi. Programınız yeniden oluşturulsun mu? Antrenman geçmişi kalır, programda elle yaptığınız egzersiz değişiklikleri sıfırlanır.
 Прежняя программа {0} сохранена вместе с вашими правками: «{1}». Новая займёт её место.	Önceki program ({0}) değişikliklerinizle birlikte saklandı: “{1}”. Yenisi onun yerini alacak.
 Собрать программу {0}? Нынешняя не пропадёт: её можно будет вернуть.	Yeni program {0} hazırlansın mı? Şimdiki kaybolmaz: geri getirebilirsiniz.
 Пересобрать под новые данные? История тренировок останется, ручные замены упражнений в программе сбросятся.	Program yeni verilere göre yeniden hazırlansın mı? Antrenman geçmişi kalır, programda elle değiştirdiğiniz egzersizler sıfırlanır.
@@ -2324,6 +2329,7 @@ KuwatUp-уровень	KuwatUp-seviye
 Гирю считайте гантелью. Рюкзак с водой, стул и стена пригодятся тоже.	Kettlebell varsa dambıl olarak işaretleyin. Su dolu sırt çantası, sandalye ve duvar da işe yarar.
 Всем мышцам поровну.	Tüm kaslara eşit.
 Больше работы на ноги и ягодицы, мелких упражнений на верх меньше.	Bacak ve kalçaya daha çok çalışma, üst vücut için daha az izole egzersiz.
+Больше работы на ноги, ягодицы и пресс, мелких упражнений на верх меньше.	Bacak, kalça ve karına daha çok çalışma, üst vücut için daha az izole egzersiz.
 Больше работы на грудь, спину, плечи и руки, мелких упражнений на ноги меньше.	Göğüs, sırt, omuz ve kollara daha çok çalışma, bacaklar için daha az izole egzersiz.
 Где тренируетесь	Antrenman yeri
 Что есть дома	Evde neler var

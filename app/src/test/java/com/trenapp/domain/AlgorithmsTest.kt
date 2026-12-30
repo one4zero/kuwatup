@@ -215,12 +215,9 @@ class ProgramGeneratorTest {
             val p = ProgramGenerator.generate(goal, exp, days, exercises)
             val expectedDays = if (days <= 2) 2 else days
             assertEquals("$goal $exp $days", expectedDays, p.days.size)
-            val slots = when (exp) {
-                Experience.BEGINNER -> 5
-                Experience.INTERMEDIATE -> 6
-                Experience.ADVANCED -> 7
-            }
-            for (d in p.days) {
+            val kinds = GymDays.of(days, goal).map { it.kind }
+            for ((i, d) in p.days.withIndex()) {
+                val slots = ProgramGenerator.slots(exp, kinds[i])
                 val strength = d.items.filter { byId.getValue(it.exerciseId).bodyPart != BodyPart.CARDIO }
                 assertEquals("$goal $exp $days ${d.name}", slots, strength.size)
                 assertEquals("duplicates in ${d.name}", d.items.size, d.items.map { it.exerciseId }.toSet().size)

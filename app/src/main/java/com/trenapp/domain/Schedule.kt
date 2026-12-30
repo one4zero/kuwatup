@@ -196,10 +196,18 @@ object ProgramFit {
         if (program.reentryWeeks == 0 && profile.trainingBreak != TrainingBreak.NONE) add(t("отмечен перерыв в тренировках"))
     }
 
+    /**
+     * Собрана по прежним правилам: до 1.9.0 в программах не хватало икр, пресса и рук. Сами программы не меняем, в них могут
+     * быть правки человека, а предложить пересобрать можно.
+     */
+    fun oldRules(program: ProgramEntity): Boolean = program.rules < ProgramGenerator.RULES
+
     fun fingerprint(program: ProgramEntity, profile: UserProfile): String =
         "${program.id}:${profile.goal}:${profile.experience}:${profile.daysPerWeek}:${profile.trainingBreak}" +
             // У тех, кто ничего из этого не выбирал, прежний ответ «оставить» остаётся в силе.
-            if (Setup.of(profile) == Setup()) "" else ":${profile.place}:${gearKey(profile.gear)}:${profile.accent}"
+            (if (Setup.of(profile) == Setup()) "" else ":${profile.place}:${gearKey(profile.gear)}:${profile.accent}") +
+            // Кто раньше ответил «оставить», про новые правила ещё не слышал.
+            (if (oldRules(program)) ":new" else "")
 }
 
 /** Что записывать в кардио кроме минут. */

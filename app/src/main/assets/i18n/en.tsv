@@ -169,6 +169,8 @@ EZ-гриф	EZ bar
 Ровно	Balanced
 ноги и ягодицы	legs and glutes
 Ноги и ягодицы	Legs and glutes
+ноги, ягодицы и пресс	legs, glutes and abs
+Ноги, ягодицы, пресс	Legs, glutes, abs
 верх тела	upper body
 Верх	Upper body
 Базовое	Compound
@@ -307,6 +309,7 @@ Google не передал вход. Попробуйте ещё раз	Google d
 Верх / низ + Тяни / толкай / ноги	Upper / lower + Push / pull / legs
 Тяни / толкай / ноги ×2	Push / pull / legs ×2
 Акцент: ноги и ягодицы	Focus: legs and glutes
+Акцент: ноги, ягодицы и пресс	Focus: legs, glutes and abs
 Акцент: верх тела	Focus: upper body
 Без гантелей руки работают вместе с грудью и спиной	Without dumbbells, your arms work together with chest and back
 Первое базовое 4–6 повторений, остальные базовые 6–8, изоляция 8–12	First compound 4–6 reps, other compounds 6–8, isolation 8–12
@@ -2282,7 +2285,9 @@ KuwatUp-уровень	KuwatUp-level
 Продолжить идущую тренировку	Continue the current workout
 Начать эту тренировку	Start this workout
 секунда|секунды|секунд	second|seconds
+Программы стали полнее	Programs are now more complete
 Данные профиля изменились	Your profile has changed
+Мышцы нагружены ровнее: больше внимания икрам, рукам и бёдрам. Пересобрать вашу? История тренировок останется, ручные замены упражнений в программе сбросятся.	The load is spread more evenly, with more attention to calves, arms and thighs. Rebuild yours? Your workout history stays, but manual exercise swaps in the program will be reset.
 Прежняя программа {0} сохранена вместе с вашими правками: «{1}». Новая займёт её место.	Your previous program {0} is saved with your edits: “{1}”. If you build a new one, it will take its place.
 Собрать программу {0}? Нынешняя не пропадёт: её можно будет вернуть.	Build a program {0}? The current one won't be lost: you can bring it back.
 Пересобрать под новые данные? История тренировок останется, ручные замены упражнений в программе сбросятся.	Rebuild it for the new settings? Your workout history will stay, but exercises you replaced yourself will be reset.
@@ -2324,6 +2329,7 @@ KuwatUp-уровень	KuwatUp-level
 Гирю считайте гантелью. Рюкзак с водой, стул и стена пригодятся тоже.	Count a kettlebell as a dumbbell. A backpack with water bottles, a chair and a wall will be useful too.
 Всем мышцам поровну.	All muscles equally.
 Больше работы на ноги и ягодицы, мелких упражнений на верх меньше.	More work for legs and glutes, fewer small upper-body exercises.
+Больше работы на ноги, ягодицы и пресс, мелких упражнений на верх меньше.	More work for legs, glutes and abs, fewer small upper-body exercises.
 Больше работы на грудь, спину, плечи и руки, мелких упражнений на ноги меньше.	More work for chest, back, shoulders and arms, fewer small leg exercises.
 Где тренируетесь	Where you train
 Что есть дома	What you have at home

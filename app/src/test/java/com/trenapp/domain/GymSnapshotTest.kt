@@ -5,7 +5,7 @@ import com.trenapp.data.model.Goal
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Программы для зала без акцента: слепок снят до появления тренировок дома, и меняться они не должны. */
+/** Программы для зала без акцента: слепок снят с 1.9.0. Меняются они только нарочно, вместе со слепком. */
 class GymSnapshotTest {
     private fun dump(): String = buildString {
         for (goal in Goal.entries) for (exp in Experience.entries) for (days in 2..6) for (low in listOf(false, true)) {

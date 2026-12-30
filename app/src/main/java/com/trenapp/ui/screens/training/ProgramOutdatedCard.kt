@@ -30,7 +30,10 @@ import com.trenapp.ui.theme.Palette
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** Программа собрана под прежние данные, и что с ней делать, ещё не решили. */
+/**
+ * Программа собрана под прежние данные или по прежним правилам, и что с ней делать, ещё не решили. [changes] пуст — дело
+ * только в правилах.
+ */
 internal class Outdated(val profile: UserProfile, val program: ProgramEntity, /** Отложенная для этого места. */ val back: ProgramEntity?, val changes: List<String>, val fingerprint: String)
 
 /** null — всё в порядке, человек решил оставить как есть или данные ещё читаются. */
@@ -48,7 +51,7 @@ internal fun rememberOutdated(): Outdated? {
     val back = (saved ?: return null).firstOrNull { ProgramFit.placeOf(it) == pr.place }
     val changes = ProgramFit.changes(program, pr, active?.exerciseIds.orEmpty())
     val fingerprint = ProgramFit.fingerprint(program, pr)
-    return if (changes.isEmpty() || fingerprint == k) null else Outdated(pr, program, back, changes, fingerprint)
+    return if ((changes.isEmpty() && !ProgramFit.oldRules(program)) || fingerprint == k) null else Outdated(pr, program, back, changes, fingerprint)
 }
 
 /**
@@ -66,10 +69,15 @@ fun ProgramOutdatedCard(onRebuilt: () -> Unit, modifier: Modifier = Modifier) {
     val back = o.back
 
     SoftCard(modifier) {
-        Text(t("Данные профиля изменились"), style = MaterialTheme.typography.titleMedium, color = Palette.Ivory)
+        // Данные те же: значит, лучше стали сами программы.
+        val better = o.changes.isEmpty()
+        Text(if (better) t("Программы стали полнее") else t("Данные профиля изменились"), style = MaterialTheme.typography.titleMedium, color = Palette.Ivory)
         Spacer(Modifier.height(4.dp))
         Text(
-            o.changes.joinToString("; ").cap() + ". " + when {
+            if (better) {
+                t("Мышцы нагружены ровнее: больше внимания икрам, рукам и бёдрам. Пересобрать вашу? История тренировок останется, ручные замены упражнений в программе сбросятся.")
+            } else o.changes.joinToString("; ").cap() + ". " +
+                (if (ProgramFit.oldRules(o.program) || back?.let(ProgramFit::oldRules) == true) t("Программы стали полнее") + ". " else "") + when {
                 back != null -> t("Прежняя программа {0} сохранена вместе с вашими правками: «{1}». Новая займёт её место.", forPlace(pr.place), back.name)
                 ProgramFit.placeOf(o.program) != pr.place -> t("Собрать программу {0}? Нынешняя не пропадёт: её можно будет вернуть.", forPlace(pr.place))
                 else -> t("Пересобрать под новые данные? История тренировок останется, ручные замены упражнений в программе сбросятся.")

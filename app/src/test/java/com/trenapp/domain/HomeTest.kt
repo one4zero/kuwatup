@@ -64,13 +64,14 @@ class HomeTest {
     @Test
     fun `home programs use only what is there and never leave a day short`() {
         for (c in home) {
-            val slots = when (c.exp) { Experience.BEGINNER -> 5; Experience.INTERMEDIATE -> 6; Experience.ADVANCED -> 7 }
             assertEquals("$c", c.days, c.p.days.size)
-            c.p.days.forEach { d ->
+            val kinds = HomeDays.of(c.days, c.setup.accent).map { it.kind }
+            c.p.days.forEachIndexed { i, d ->
+                val slots = ProgramGenerator.slots(c.exp, kinds[i])
                 val ids = d.items.map { it.exerciseId }
                 assertEquals("$c ${d.name}: $ids", ids.size, ids.toSet().size)
                 assertTrue("$c ${d.name}", ids.all { HomeKit.fits(byId.getValue(it), c.setup) })
-                assertTrue("$c ${d.name}: $ids", strength(d).size in (if (c.setup.accent == Accent.EVEN) slots..slots else slots - 1..slots + 1))
+                assertTrue("$c ${d.name}: $ids", strength(d).size in when (c.setup.accent) { Accent.EVEN -> slots..slots; Accent.LOWER_ABS -> slots - 1..minOf(slots + 2, 8); else -> slots - 1..slots + 1 })
                 assertFalse("$c ${d.name}: резинка вокруг стоп сама не ставится", "band_row" in ids)
                 assertTrue("$c ${d.name}: прыжки", ids.none { byId.getValue(it).highImpact })
                 if (c.exp == Experience.BEGINNER) assertTrue("$c ${d.name}: $ids", strength(d).all { it.level == Level.BEGINNER || it.id == "sliding_leg_curl" })
@@ -91,6 +92,55 @@ class HomeTest {
         }
     }
 
+    /** Подходы, где мышца главная. */
+    private fun direct(c: Case, m: Muscle) = c.p.days.sumOf { d -> d.items.filter { i -> byId.getValue(i.exerciseId).let { m in it.primary && it.bodyPart != BodyPart.CARDIO } }.sumOf { it.sets } }
+
+    @Test
+    fun `no week leaves calves, abs or arms without their own work`() {
+        for (c in gym + home) {
+            assertTrue("$c икры", direct(c, Muscle.CALVES) >= 2)
+            assertTrue("$c пресс", direct(c, Muscle.ABS) >= 2)
+            // Новичку без гантелей узкие отжимания рано, а при двух тренировках и с гантелями сначала бицепс.
+            if (c.exp != Experience.BEGINNER || !c.setup.home || (!c.setup.noDumbbells && c.days > 2)) assertTrue("$c трицепс", direct(c, Muscle.TRICEPS) >= 2)
+            // При двух тренировках в зале новичку хватает тяг: место уходит трицепсу, икрам и прессу.
+            if (c.exp != Experience.BEGINNER || c.setup.home || c.days > 2) assertTrue("$c бицепс", direct(c, Muscle.BICEPS) >= 2)
+        }
+    }
+
+    @Test
+    fun `nobody gets far more than helps`() {
+        for (c in gym) {
+            assertTrue("$c грудь ${direct(c, Muscle.CHEST)}", direct(c, Muscle.CHEST) <= if (c.setup.accent == Accent.UPPER) 21 else 18)
+            assertTrue("$c пресс ${direct(c, Muscle.ABS)}", direct(c, Muscle.ABS) <= 15)
+            // Новичку — только то, что по силам новичку.
+            if (c.exp == Experience.BEGINNER) c.p.days.forEach { d -> assertTrue("$c ${d.items}", strength(d).all { it.level == Level.BEGINNER }) }
+        }
+        for (c in home) assertTrue("$c грудь ${direct(c, Muscle.CHEST)}", direct(c, Muscle.CHEST) <= 21)
+        // С акцентом ягодицам не меньше, чем без него, и пятых подходов ради этого не бывает.
+        for (c in gym) if (c.setup.accent.legs) {
+            val even = build(c.goal, c.exp, c.days, c.setup.copy(accent = Accent.EVEN))
+            fun hips(x: Case) = x.p.days.sumOf { d -> d.items.sumOf { i -> byId.getValue(i.exerciseId).let { if (Muscle.GLUTES !in it.primary) 0.0 else if (Muscle.ABDUCTORS in it.primary) i.sets * 0.5 else i.sets * 1.0 } } }
+            assertTrue("$c ягодицы: ${hips(c)} против ${hips(even)}", hips(c) >= hips(even))
+            c.p.days.forEach { d -> assertTrue("$c ${d.items}", d.items.none { it.sets > 4 && byId.getValue(it.exerciseId).bodyPart != BodyPart.CARDIO }) }
+        }
+        for (c in home) assertTrue("$c пресс ${direct(c, Muscle.ABS)}", direct(c, Muscle.ABS) <= 15)
+        val cardio = Catalog.all.filter { it.trackType == TrackType.CARDIO }.map { it.id }.toSet()
+        val timed = Catalog.all.filter { it.trackType == TrackType.TIME }.map { it.id }.toSet()
+        val worst = gym.flatMap { c -> c.p.days.map { ProgramGenerator.estimateMinutes(it.items, cardio, timed) to "$c ${it.name}" } }.maxBy { it.first }
+        assertTrue("$worst", worst.first <= 90)
+    }
+
+    @Test
+    fun `accent with abs adds abs to the same legs`() {
+        for (c in gym + home) {
+            if (c.setup.accent != Accent.LOWER_ABS) continue
+            val legs = build(c.goal, c.exp, c.days, c.setup.copy(accent = Accent.LOWER))
+            val (with, without) = direct(c, Muscle.ABS) to direct(legs, Muscle.ABS)
+            assertTrue("$c: $with против $without", with > without || without >= 12)
+            assertEquals("$c", direct(legs, Muscle.GLUTES), direct(c, Muscle.GLUTES))
+        }
+    }
+
     @Test
     fun `home workouts take a sensible time`() {
         val cardio = Catalog.all.filter { it.trackType == TrackType.CARDIO }.map { it.id }.toSet()
@@ -108,9 +158,10 @@ class HomeTest {
             val lower = listOf(Muscle.QUADS, Muscle.HAMSTRINGS, Muscle.GLUTES, Muscle.ABDUCTORS, Muscle.ADDUCTORS, Muscle.CALVES)
             val upper = listOf(Muscle.CHEST, Muscle.LATS, Muscle.UPPER_BACK, Muscle.FRONT_DELTS, Muscle.SIDE_DELTS, Muscle.REAR_DELTS, Muscle.BICEPS, Muscle.TRICEPS)
             fun sum(w: Map<Muscle, Double>, m: List<Muscle>) = m.sumOf { w[it] ?: 0.0 }
-            val (mine, other) = if (c.setup.accent == Accent.LOWER) lower to upper else upper to lower
-            assertTrue("$c: ${sum(a, mine)} против ${sum(b, mine)}", if (c.setup.accent == Accent.LOWER) sum(a, mine) >= sum(b, mine) else sum(a, mine) > sum(b, mine))
-            if (c.setup.accent == Accent.LOWER) {
+            val legs = c.setup.accent.legs
+            val (mine, other) = if (legs) lower to upper else upper to lower
+            assertTrue("$c: ${sum(a, mine)} против ${sum(b, mine)}", if (legs) sum(a, mine) >= sum(b, mine) else sum(a, mine) > sum(b, mine))
+            if (legs) {
                 // У опытных ягодицам и без акцента достаётся столько, что больше не нужно.
                 val hips = listOf(Muscle.GLUTES, Muscle.ABDUCTORS)
                 assertTrue("$c ягодицы: ${sum(a, hips)} против ${sum(b, hips)}", sum(a, hips) > sum(b, hips) || sum(b, hips) >= 24)
@@ -150,7 +201,8 @@ class HomeTest {
             val left = c.p.days.flatMap { d -> d.items.map { byId.getValue(it.exerciseId) } }.filter { Reach.tooMuch(it, p, null) }.map { it.id }.toSet()
             // Остаётся только то, чему в этом месте замены нет.
             assertTrue("$c: $left", left.isEmpty() || left.all { it in setOf("deadlift", "front_squat", "close_grip_bench_press") })
-            assertTrue("$c", c.p.days.all { strength(it).size == when (exp) { Experience.BEGINNER -> 5; Experience.INTERMEDIATE -> 6; Experience.ADVANCED -> 7 } })
+            val kinds = GymDays.of(days, goal).map { it.kind }
+            c.p.days.forEachIndexed { i, d -> assertEquals("$c", ProgramGenerator.slots(exp, kinds[i]), strength(d).size) }
         }
     }
 
@@ -349,14 +401,14 @@ class HomeTest {
         assertEquals(8 to 20, range("backpack_row", none, first = true))
         assertEquals(5 to 8, range("dumbbell_row", bells, first = true))
         val c = build(Goal.STRENGTH, Experience.INTERMEDIATE, 4, none)
-        assertTrue(c.p.description, "8–25" in c.p.description && "Без гантелей руки" in c.p.description)
+        assertTrue(c.p.description, "8–25" in c.p.description && "Без гантелей" !in c.p.description)
         val r = build(Goal.RECOMP, Experience.INTERMEDIATE, 4, bells)
         assertTrue(r.p.description, "Кардио дважды" in r.p.description && "Без гантелей" !in r.p.description)
     }
 
-    private fun program(place: String = "", gear: String = "", accent: String = "") = ProgramEntity(
+    private fun program(place: String = "", gear: String = "", accent: String = "", rules: Int = ProgramGenerator.RULES) = ProgramEntity(
         id = 7, ruName = "П", ruDescription = "", goal = Goal.FITNESS.name, level = Experience.BEGINNER.name, daysPerWeek = 3,
-        reentryWeeks = 0, createdAt = 1, startedAt = 1, place = place, gear = gear, accent = accent,
+        reentryWeeks = 0, createdAt = 1, startedAt = 1, rules = rules, place = place, gear = gear, accent = accent,
     )
 
     @Test
@@ -365,6 +417,12 @@ class HomeTest {
         // Собрана до 1.7.0: место не записано, это зал.
         assertEquals(emptyList<String>(), ProgramFit.changes(program(), p, listOf("leg_press")))
         assertEquals("7:FITNESS:BEGINNER:3:NONE", ProgramFit.fingerprint(program(), p))
+        // Собранной до 1.9.0 предлагаем новые правила, даже если раньше ответили «оставить»; изменений в профиле это не выдумывает.
+        val old = program(rules = 0)
+        // Возвращённая из отложенных получает новое время, но правила у неё прежние.
+        assertTrue(ProgramFit.oldRules(old.copy(createdAt = Long.MAX_VALUE)) && !ProgramFit.oldRules(program()))
+        assertEquals("7:FITNESS:BEGINNER:3:NONE:new", ProgramFit.fingerprint(old, p))
+        assertEquals(emptyList<String>(), ProgramFit.changes(old, p, listOf("leg_press")))
         val atHome = p.copy(place = TrainPlace.HOME, gear = setOf(HomeGear.BAND))
         assertEquals(listOf("место: зал → дом"), ProgramFit.changes(program(), atHome, listOf("leg_press", "push_up")))
         // Место стёр телефон со старой версией: домашнюю программу узнаём по упражнениям.
