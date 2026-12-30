@@ -21,7 +21,7 @@ object Similar {
     /** Главные мышцы те же самые: отличаются только помощники, порог мягче. */
     private const val CLOSE_SAME = 0.35
 
-    fun of(e: Exercise, all: List<Exercise>, limit: Int = 6): List<SimilarExercise> =
+    fun of(e: Exercise, all: List<Exercise>, limit: Int = 8): List<SimilarExercise> =
         all.asSequence()
             .filter { it.id != e.id }
             .map { SimilarExercise(it, score(e, it), it.primary.toSet() == e.primary.toSet()) }

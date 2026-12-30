@@ -49,7 +49,7 @@ class SimilarTest {
 
     @Test
     fun `the same machine twin and squat family are found`() {
-        assertEquals("seated_calf_raise", ids("standing_calf_raise").first())
+        assertEquals(setOf("seated_calf_raise", "leg_press_calf_raise"), ids("standing_calf_raise").toSet())
         assertTrue("leg_press" in ids("barbell_back_squat"))
         assertTrue("lat_pulldown" in ids("pull_up"))
         // Главная мышца та же, хотя движение другое.

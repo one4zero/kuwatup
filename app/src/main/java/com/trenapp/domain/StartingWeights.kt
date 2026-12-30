@@ -29,6 +29,8 @@ object StartingWeights {
         "barbell_back_squat" to 0.7,
         "front_squat" to 0.55,
         "goblet_squat" to 0.2,
+        "dumbbell_sumo_squat" to 0.2,
+        "dumbbell_step_up" to 0.1,
         "romanian_deadlift" to 0.6,
         "dumbbell_romanian_deadlift" to 0.2,
         "bulgarian_split_squat" to 0.1,
@@ -49,7 +51,7 @@ object StartingWeights {
 
     private val lowerBody = setOf(
         "deadlift", "barbell_back_squat", "front_squat", "goblet_squat", "romanian_deadlift", "dumbbell_romanian_deadlift",
-        "bulgarian_split_squat", "walking_lunge", "hip_thrust",
+        "bulgarian_split_squat", "walking_lunge", "hip_thrust", "dumbbell_sumo_squat", "dumbbell_step_up",
     )
 
     fun estimate(e: Exercise, profile: UserProfile, repsMin: Int, repsMax: Int): Double? {
@@ -100,6 +102,9 @@ object StartingWeights {
         else -> 1.0
     }
 
+    /** Одна гантель на обе руки: «в каждой руке» тут неправда. */
+    private val oneForBoth = setOf("goblet_squat", "dumbbell_sumo_squat", "overhead_dumbbell_extension")
+
     /** Гантели и гири: вес одного снаряда. */
-    fun perHand(e: Exercise): Boolean = e.equipment == Equipment.DUMBBELL || e.equipment == Equipment.KETTLEBELL
+    fun perHand(e: Exercise): Boolean = e.id !in oneForBoth && (e.equipment == Equipment.DUMBBELL || e.equipment == Equipment.KETTLEBELL)
 }

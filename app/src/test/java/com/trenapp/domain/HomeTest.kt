@@ -170,6 +170,12 @@ class HomeTest {
     }
 
     @Test
+    fun `one dumbbell in both hands is not per hand`() {
+        listOf("goblet_squat", "dumbbell_sumo_squat", "overhead_dumbbell_extension").forEach { assertFalse(it, StartingWeights.perHand(byId.getValue(it))) }
+        listOf("dumbbell_step_up", "dumbbell_curl").forEach { assertTrue(it, StartingWeights.perHand(byId.getValue(it))) }
+    }
+
+    @Test
     fun `ladders go only up`() {
         val none = Setup(TrainPlace.HOME)
         val bar = Setup(TrainPlace.HOME, setOf(HomeGear.BAR))
@@ -179,14 +185,16 @@ class HomeTest {
         assertEquals("negative_pull_up", HomeKit.harder("band_pulldown", Catalog.all, bar)?.id)
         val stuck = byId.getValue("bulgarian_split_squat")
         val next = Plateau.variantFor(stuck, HomeKit.swaps(stuck, Catalog.all, none), emptySet())
-        assertTrue("${next?.id}", next == null || next.id !in setOf("bodyweight_squat", "reverse_lunge"))
+        assertTrue("${next?.id}", next == null || next.id !in setOf("bodyweight_squat", "reverse_lunge", "dumbbell_step_up"))
         // Следующая ступень уже стоит в этом же дне: заменять на неё нечего, а прыгать через неё рано.
         assertNull(HomeKit.harder("incline_push_up", Catalog.all, none, here = setOf("incline_push_up", "push_up")))
         assertNull(HomeKit.harder("bodyweight_squat", Catalog.all, none, here = setOf("reverse_lunge")))
         // Застрявшему на лёгкой ступени трудная не замена, а резинку вокруг стоп программа сама не ставит.
         fun variant(id: String, s: Setup) = byId.getValue(id).let { Plateau.variantFor(it, HomeKit.swaps(it, Catalog.all, s), emptySet())?.id }
         assertNull(variant("negative_pull_up", bar))
-        assertFalse(variant("incline_push_up", none) == "push_up")
+        assertFalse(variant("incline_push_up", none) in setOf("push_up", "close_grip_push_up"))
+        assertFalse(variant("dumbbell_step_up", none) == "bulgarian_split_squat")
+        assertEquals("reverse_lunge", HomeKit.harder("bodyweight_squat", Catalog.all, none)?.id)
         assertFalse(variant("prone_swimmer", Setup(TrainPlace.HOME, setOf(HomeGear.BAND))) == "band_row")
     }
 

@@ -4,7 +4,7 @@ SİZE UYGUN PROGRAM
 Hedefinizi, deneyiminizi, haftada kaç gün çalışabileceğinizi ve nerede çalışacağınızı seçin: salonda veya evde. Ev için dambıl, direnç bandı ya da barfiks barı yeter; hiç ekipman olmadan da olur. Ağırlığı bacak ve kalçaya ya da üst vücuda verebilirsiniz. Günler ve egzersizler değiştirilebilir, programsız da çalışabilirsiniz.
 
 ÇİZİMLİ EGZERSİZLER
-91 egzersiz: hareketin başlangıcı ve sonu, çalışan kaslar, adım adım teknik, sık yapılan hatalar ve yerine koyabileceğiniz benzer egzersizler.
+99 egzersiz: hareketin başlangıcı ve sonu, çalışan kaslar, adım adım teknik, sık yapılan hatalar ve yerine koyabileceğiniz benzer egzersizler.
 
 SADE ANTRENMAN EKRANI
 Ekranda tek egzersiz, ağırlık ve tekrar vardır. Geçen sefer ne yaptığınızı görür, ne zaman ağırlık artıracağınızı öğrenirsiniz. Dinlenme sayacı kilit ekranında, Android 16'da durum çubuğunda da görünür. Isınma, soğuma, kronometre ve kardiyo da var. Nabız, Bluetooth göğüs bandından alınabilir.

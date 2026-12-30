@@ -40,11 +40,13 @@ object HomeKit {
             "bodyweight_squat", "reverse_lunge", "bulgarian_split_squat", "single_leg_deadlift", "glute_bridge", "heels_elevated_bridge",
             "single_leg_hip_thrust", "sliding_leg_curl", "single_leg_calf_raise", "side_lying_leg_raise",
             "incline_push_up", "push_up", "pike_push_up", "backpack_row", "prone_swimmer", "plank", "side_plank", "crunch",
+            "dumbbell_step_up", "side_lying_inner_thigh_raise", "close_grip_push_up", "backpack_curl",
             "brisk_walk", "low_impact_burpee", "mountain_climber", "burpee", "high_knees", "jumping_jack", "jump_squat",
         ).forEach { put(it, null) }
         listOf(
             "goblet_squat", "walking_lunge", "dumbbell_romanian_deadlift", "dumbbell_row", "seated_dumbbell_press", "lateral_raise",
             "rear_delt_fly", "dumbbell_curl", "hammer_curl", "overhead_dumbbell_extension", "dumbbell_shrug",
+            "dumbbell_sumo_squat",
         ).forEach { put(it, HomeGear.DUMBBELLS) }
         listOf("pull_up", "negative_pull_up", "hanging_leg_raise").forEach { put(it, HomeGear.BAR) }
         listOf("band_row", "band_pulldown").forEach { put(it, HomeGear.BAND) }
@@ -56,7 +58,7 @@ object HomeKit {
     val homeOnly = setOf(
         "bodyweight_squat", "reverse_lunge", "single_leg_deadlift", "glute_bridge", "heels_elevated_bridge", "single_leg_hip_thrust",
         "sliding_leg_curl", "single_leg_calf_raise", "side_lying_leg_raise", "incline_push_up", "pike_push_up", "backpack_row",
-        "prone_swimmer", "band_row", "band_pulldown", "negative_pull_up", "brisk_walk",
+        "prone_swimmer", "band_row", "band_pulldown", "negative_pull_up", "brisk_walk", "side_lying_inner_thigh_raise", "backpack_curl",
     )
 
     fun fits(e: Exercise, setup: Setup): Boolean = !setup.home || e.isCustom || has(e.id, setup.gear)
@@ -87,23 +89,28 @@ object HomeKit {
         listOf("band_pulldown", "negative_pull_up", "pull_up"),
     )
 
+    /** Не ступень, но по силам как она: сама программа такое не советует, застрявшему это тоже не замена. */
+    private val beside = mapOf("dumbbell_step_up" to "reverse_lunge", "close_grip_push_up" to "push_up")
+
     /**
      * Следующая ступень, которая есть чем сделать; null — выше некуда.
      * @param here что уже стоит в этот же день. Через ступень не прыгаем: она окажется не по силам
      */
     fun harder(id: String, all: List<Exercise>, setup: Setup, here: Set<String> = emptySet()): Exercise? {
-        val ladder = ladders.firstOrNull { id in it } ?: return null
+        val from = beside[id] ?: id
+        val ladder = ladders.firstOrNull { from in it } ?: return null
         val byId = all.associateBy { it.id }
-        return ladder.drop(ladder.indexOf(id) + 1).firstNotNullOfOrNull { next -> byId[next]?.takeIf { fits(it, setup) } }?.takeIf { it.id !in here }
+        return ladder.drop(ladder.indexOf(from) + 1).firstNotNullOfOrNull { next -> byId[next]?.takeIf { fits(it, setup) } }?.takeIf { it.id !in here }
     }
 
     /** Все ступени этого упражнения. Кто застрял, тому ни шаг назад, ни шаг вперёд не замена. */
-    fun ladder(id: String): Set<String> = ladders.firstOrNull { id in it }?.toSet().orEmpty()
+    fun ladder(id: String): Set<String> = ladders.firstOrNull { (beside[id] ?: id) in it }
+        ?.let { ladder -> ladder.toSet() + beside.filterValues { it in ladder }.keys }.orEmpty()
 
     /** Подход делают по очереди на каждую сторону: он вдвое дольше. */
     val sided = setOf(
         "reverse_lunge", "bulgarian_split_squat", "single_leg_deadlift", "single_leg_hip_thrust", "single_leg_calf_raise",
-        "side_lying_leg_raise", "side_plank", "dumbbell_row",
+        "side_lying_leg_raise", "side_plank", "dumbbell_row", "side_lying_inner_thigh_raise", "dumbbell_step_up", "cable_hip_abduction",
     )
 }
 

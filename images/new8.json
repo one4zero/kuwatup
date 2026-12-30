@@ -1,0 +1,325 @@
+[
+ {
+  "id": "cable_hip_abduction",
+  "name": "Отведение ноги в сторону на блоке",
+  "bodyPart": "GLUTES",
+  "primary": [
+   "ABDUCTORS"
+  ],
+  "secondary": [
+   "GLUTES"
+  ],
+  "equipment": "CABLE",
+  "mechanic": "ISOLATION",
+  "level": "BEGINNER",
+  "reps": [
+   12,
+   20
+  ],
+  "step": 2.5,
+  "priority": 2,
+  "steps": [
+   "Закрепите манжету на щиколотке и встаньте боком к нижнему блоку, рабочая нога дальше от него.",
+   "Держитесь рукой за стойку, корпус прямо.",
+   "Отведите прямую ногу в сторону примерно на 30°.",
+   "Медленно верните. Сделайте все повторы и смените ногу."
+  ],
+  "tips": [
+   "Носок смотрит вперёд, а не вверх: так работает боковая часть ягодиц."
+  ],
+  "mistakes": [
+   "Корпус наклоняется к стойке.",
+   "Мах вместо плавного движения."
+  ],
+  "img": {
+   "en": "Standing cable hip abduction",
+   "view": "straight front view, the figure faces the viewer, the cable machine stands on the LEFT side of the picture",
+   "start": "standing upright beside a low cable pulley, the hand next to the machine holds the machine frame, the other hand on the hip; an ankle strap is on the leg that is FARTHER from the machine (the leg on the right side of the picture); the cable runs low from the pulley, in front of the shin of the standing leg, to that strap; both feet close together; the lime highlight is ONLY on the outer hip of the strapped leg, on the right side of the picture, with a narrow dark olive strip just below it; the hip next to the machine has no highlight",
+   "end": "the strapped leg on the right side of the picture is lifted straight out to the right, away from the machine, to about 30 degrees, knee straight, toes pointing at the viewer, its foot clearly in the air; the cable is one straight line from the same low pulley, passing in front of the shin of the standing leg, to the ankle strap; the torso stays vertical, the standing leg and both hands do not move; the lime highlight is ONLY on the outer hip of the lifted leg, the other hip has no highlight"
+  }
+ },
+ {
+  "id": "side_lying_inner_thigh_raise",
+  "name": "Подъём нижней ноги лёжа на боку",
+  "bodyPart": "LEGS",
+  "primary": [
+   "ADDUCTORS"
+  ],
+  "secondary": [],
+  "equipment": "BODYWEIGHT",
+  "mechanic": "ISOLATION",
+  "level": "BEGINNER",
+  "track": "BODYWEIGHT_REPS",
+  "reps": [
+   12,
+   25
+  ],
+  "step": 0,
+  "priority": 2,
+  "steps": [
+   "Лягте на бок, голова на руке, нижняя нога прямая.",
+   "Верхнюю ногу согните и поставьте стопу на пол перед нижней.",
+   "Поднимите прямую нижнюю ногу на 15–20 см.",
+   "Задержитесь на секунду и опустите медленно. Сделайте все повторы и смените сторону."
+  ],
+  "tips": [
+   "Легко — задерживайтесь вверху на 2–3 секунды."
+  ],
+  "mistakes": [
+   "Таз заваливается назад.",
+   "Нижняя нога сгибается в колене."
+  ],
+  "img": {
+   "en": "Side-lying inner thigh raise (bottom leg lift)",
+   "view": "front view, the figure lies on its side with the front of the body toward the viewer, head on the left",
+   "start": "lying on one side, head resting on the lower arm, the free hand on the ground in front of the chest; the BOTTOM leg is straight, rests on the ground and points to the right side of the picture; the TOP leg is bent, its knee points up, its shin is vertical and its foot stands flat on the ground in front of the bottom knee, nearer to the viewer, so the top shin covers a small part of the bottom leg; the shorts are loose, smooth, plain cloth; the lime highlight is ONLY on the upper edge of the BOTTOM thigh; the top leg has no highlight",
+   "end": "exactly the same position of the head, arms, torso and bent top leg, the top foot stays flat on the ground in the same place; the straight BOTTOM leg is lifted from the hip to about 20 degrees and passes BEHIND the shin of the top leg; its foot on the right side of the picture is clearly in the air with a wide empty gap under it; the lime highlight is ONLY on the upper edge of the BOTTOM thigh; the top leg has no highlight"
+  }
+ },
+ {
+  "id": "dumbbell_sumo_squat",
+  "name": "Приседания сумо с гантелью",
+  "bodyPart": "LEGS",
+  "primary": [
+   "QUADS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "ADDUCTORS"
+  ],
+  "equipment": "DUMBBELL",
+  "mechanic": "COMPOUND",
+  "level": "BEGINNER",
+  "reps": [
+   10,
+   15
+  ],
+  "step": 2.0,
+  "priority": 2,
+  "steps": [
+   "Поставьте ноги широко, носки разверните наружу примерно на 45°.",
+   "Держите гантель вертикально двумя руками внизу перед собой.",
+   "Присядьте, колени идут в сторону носков, корпус почти прямой.",
+   "Встаньте, толкаясь всей стопой."
+  ],
+  "tips": [
+   "Если гантель касается пола, встаньте на две устойчивые платформы или возьмите гантель короче."
+  ],
+  "mistakes": [
+   "Колени заваливаются внутрь.",
+   "Спина округляется, корпус падает вперёд."
+  ],
+  "img": {
+   "en": "Dumbbell sumo squat",
+   "view": "straight front view",
+   "start": "standing upright, feet very wide apart (about twice the shoulder width), toes turned out 45 degrees, both arms hanging straight down in front of the body, both hands holding the top end of ONE vertical dumbbell",
+   "end": "squat with the thighs almost parallel to the ground, feet in the same wide place, knees open in the direction of the toes, torso upright, both arms straight down in front of the body, the hands between the knees; the same vertical dumbbell hangs in front of the shorts, between the shins, just above the ground; the shorts have two separate wide legs that cover both knees, the cloth between the thighs is loose, smooth and plain"
+  }
+ },
+ {
+  "id": "dumbbell_step_up",
+  "name": "Зашагивания с гантелями",
+  "bodyPart": "LEGS",
+  "primary": [
+   "QUADS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "ADDUCTORS"
+  ],
+  "equipment": "DUMBBELL",
+  "mechanic": "COMPOUND",
+  "level": "BEGINNER",
+  "reps": [
+   8,
+   12
+  ],
+  "step": 2.0,
+  "priority": 2,
+  "steps": [
+   "Поставьте одну ногу всей стопой на устойчивую опору высотой до колена.",
+   "Держите гантели по бокам, корпус слегка наклоните вперёд.",
+   "Поднимитесь за счёт верхней ноги и встаньте на опору.",
+   "Медленно опустите другую ногу на пол, верхняя остаётся на опоре. Сделайте все повторы и смените ногу."
+  ],
+  "tips": [
+   "Чем выше опора, тем тяжелее. Начните с низкой.",
+   "Дома подойдёт ступенька лестницы. Без гантелей упражнение тоже нагружает."
+  ],
+  "mistakes": [
+   "Толчок нижней ногой.",
+   "Колено уходит внутрь."
+  ],
+  "img": {
+   "en": "Dumbbell step-up",
+   "view": "side view, figure facing right, a plain rectangular box stands on the ground on the right, a little lower than the knee, about two shoe lengths wide, drawn as a gray outline with black inside",
+   "start": "the leg closer to the viewer has its whole foot flat on top of the box with the knee bent about 90 degrees; the leg farther from the viewer stands on the ground to the LEFT of the box, almost straight, its foot fully visible; torso leaning slightly forward, one dumbbell in each hand, arms hanging straight at the sides; only the leg on the box is highlighted; there is empty space above the head, because the figure stands higher in the bottom panel",
+   "end": "standing fully upright ON TOP of the same box, both feet side by side on the box, no foot on the ground, both legs straight, one dumbbell in each hand at the sides; the box and the ground are in exactly the same place as in the top panel; the figure has the same body size but stands higher by the height of the box, so its head is higher than in the top panel; only the leg closer to the viewer is highlighted"
+  },
+  "cautions": [
+   "Проверьте, что опора не едет и не опрокинется."
+  ]
+ },
+ {
+  "id": "leg_press_calf_raise",
+  "name": "Подъём на носки в жиме ногами",
+  "bodyPart": "LEGS",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [],
+  "equipment": "MACHINE",
+  "mechanic": "ISOLATION",
+  "level": "BEGINNER",
+  "reps": [
+   10,
+   20
+  ],
+  "step": 5.0,
+  "priority": 2,
+  "steps": [
+   "Сядьте в тренажёр и поставьте подушечки стоп целиком на нижнюю часть платформы, пятки свисают.",
+   "Выжмите платформу почти до прямых ног, упоры безопасности не снимайте.",
+   "Дайте платформе медленно отжать носки в сторону голеней.",
+   "Нажмите носками как можно дальше и задержитесь на секунду."
+  ],
+  "tips": [
+   "Угол в коленях не меняется: двигаются только стопы."
+  ],
+  "mistakes": [
+   "Короткие пружинящие повторы.",
+   "Носки стоят на самом краю и соскальзывают."
+  ],
+  "cautions": [
+   "Подошва должна быть сухой и нескользкой, упоры — на месте: если стопы соскользнут, они удержат платформу."
+  ],
+  "img": {
+   "en": "Calf raise on a 45-degree leg press machine",
+   "view": "side view, figure facing right, the same 45-degree leg press machine in both panels",
+   "start": "seated in the machine with the back on the pad, hands on the side handles, legs almost straight with a small bend in the knees, reaching to the platform on the upper right; ONLY the balls of the feet press on the LOWER edge of the platform, the platform ends there and nothing of it is behind the heels; the heels have sunk past the platform edge, farther from the body than the toes; the toes are pulled back toward the shins, the angle between foot and shin is sharp, about 75 degrees; the platform is a little closer to the body; the lime calves are clearly visible below the shorts",
+   "end": "the same body position and the same small bend in the knees, the machine frame and seat do not move; the feet have turned about 60 degrees at the ankles: the heels are now pulled back toward the body, away from the platform, with a wide open gap between the soles and the platform; only the balls of the feet still touch its lower edge, the feet point almost in one line with the shins; the platform has moved a little farther up along the rails; the lime calves are clearly visible below the shorts"
+  }
+ },
+ {
+  "id": "overhead_cable_extension",
+  "name": "Разгибание рук на блоке из-за головы",
+  "bodyPart": "ARMS",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [],
+  "equipment": "CABLE",
+  "mechanic": "ISOLATION",
+  "level": "BEGINNER",
+  "reps": [
+   10,
+   15
+  ],
+  "step": 2.5,
+  "priority": 2,
+  "steps": [
+   "Возьмите канат верхнего блока и повернитесь к блоку спиной.",
+   "Шагните вперёд, корпус немного наклоните, локти у головы смотрят вперёд.",
+   "Разогните руки вперёд-вверх до прямых.",
+   "Медленно верните канат за голову."
+  ],
+  "tips": [
+   "Локти стоят на месте, двигаются только предплечья."
+  ],
+  "mistakes": [
+   "Локти расходятся в стороны.",
+   "Поясница прогибается."
+  ],
+  "img": {
+   "en": "Overhead cable triceps extension with a rope",
+   "view": "side view, figure facing right, AWAY from the cable machine, which stands behind the figure on the left",
+   "start": "split stance, one foot forward, the whole torso leaning forward about 30 degrees from vertical with a straight back; the upper arms are beside the head in line with the torso, elbows pointing to the upper right, elbows deeply bent so that both hands hold the rope BEHIND the head; the cable runs in one straight line from a high pulley at the upper left, higher than the head, down to the rope and does not cross the head or body; the lime triceps is on the lower front edge of the upper arm, the side facing away from the folded forearm, NOT on the side next to the forearm",
+   "end": "same stance, same 30 degree torso lean and same upper arms, only the elbows are straightened: both arms are fully extended to the upper right in one straight line with the torso, the hands with the rope are above and in front of the head; the cable runs in one straight line from the same high pulley at the upper left, passing clearly ABOVE the head without touching it, to the rope in the hands; the lime triceps stays on the lower front edge of the upper arm"
+  }
+ },
+ {
+  "id": "close_grip_push_up",
+  "name": "Отжимания узким хватом",
+  "bodyPart": "ARMS",
+  "primary": [
+   "TRICEPS",
+   "CHEST"
+  ],
+  "secondary": [
+   "FRONT_DELTS",
+   "ABS"
+  ],
+  "equipment": "BODYWEIGHT",
+  "mechanic": "COMPOUND",
+  "level": "INTERMEDIATE",
+  "track": "BODYWEIGHT_REPS",
+  "reps": [
+   6,
+   15
+  ],
+  "step": 0,
+  "priority": 2,
+  "steps": [
+   "Встаньте в упор лёжа, ладони под плечами, расстояние между ними чуть меньше ширины плеч.",
+   "Тело — прямая линия от головы до пяток.",
+   "Опуститесь, пока грудь почти не коснётся пола, локти идут назад вдоль корпуса.",
+   "Выжмите себя вверх до прямых рук."
+  ],
+  "tips": [
+   "Тяжело — поставьте руки на край тяжёлого стола или дивана."
+  ],
+  "mistakes": [
+   "Локти расходятся в стороны.",
+   "Таз провисает."
+  ],
+  "cautions": [
+   "Если болят запястья, поставьте ладони шире."
+  ],
+  "img": {
+   "en": "Close-grip push-up",
+   "view": "side view, head on the right",
+   "start": "high plank, arms straight and vertical, both hands on the ground under the shoulders, a little narrower than shoulder width, with a clear gap between the hands (the hands do NOT touch), body in one straight line from head to heels",
+   "end": "hands and feet in exactly the same places as in the top panel; body lowered in one straight line with the chest just above the ground; the elbows are bent and point straight BACK toward the feet, the upper arms are pressed against the ribs and parallel to the torso; the lime triceps covers the whole upper edge of the near upper arm, from shoulder to elbow; the lime chest is visible below the arm"
+  }
+ },
+ {
+  "id": "backpack_curl",
+  "name": "Подъём рюкзака на бицепс",
+  "bodyPart": "ARMS",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "equipment": "HOUSEHOLD",
+  "mechanic": "ISOLATION",
+  "level": "BEGINNER",
+  "reps": [
+   10,
+   25
+  ],
+  "step": 1.0,
+  "priority": 2,
+  "steps": [
+   "Наполните рюкзак бутылками воды или книгами, застегните.",
+   "Возьмитесь за лямки ближе к верху, руки опущены, ладони смотрят вперёд.",
+   "Согните руки и поднимите рюкзак к груди, локти у корпуса.",
+   "Опустите медленно до прямых рук."
+  ],
+  "tips": [
+   "Литр воды — это килограмм: так легко посчитать вес."
+  ],
+  "mistakes": [
+   "Раскачка корпусом.",
+   "Локти уходят вперёд."
+  ],
+  "img": {
+   "en": "Biceps curl with a loaded backpack",
+   "view": "side view, figure facing right",
+   "start": "standing upright, arms hanging straight down in front of the thighs, both hands holding ONE full backpack by the top of its straps with the palms facing forward, the backpack hangs in front of the legs",
+   "end": "same upright stance, elbows still beside the ribs, forearms raised forward and up to the right, about 45 degrees above horizontal, the hands with the straps at chest height, clearly in front of the chest; the same backpack, same size, hangs straight down from the hands in front of the belly, to the right of the body, not overlapping the torso or the upper arms; the lime biceps is clearly visible"
+  }
+ }
+]

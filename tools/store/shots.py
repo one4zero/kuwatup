@@ -14,7 +14,7 @@ SHOTS = [
     (1, False, {'ru': 'Тренировки, питание и вес на одном экране', 'en': 'Workouts, food and weight on one screen', 'tr': 'Antrenman, beslenme ve kilo tek ekranda'}),
     (2, False, {'ru': 'Видно, какие мышцы поработали', 'en': 'See which muscles did the work', 'tr': 'Hangi kasların çalıştığını görün'}),
     (3, True, {'ru': 'Подходы, вес и отдых под рукой', 'en': 'Sets, weight and rest timer at hand', 'tr': 'Set, ağırlık ve dinlenme süresi elinizin altında'}),
-    (4, False, {'ru': '91 упражнение с рисунками и техникой', 'en': '91 exercises with drawings and technique', 'tr': 'Çizimleri ve tekniğiyle 91 egzersiz'}),
+    (4, False, {'ru': '99 упражнений с рисунками и техникой', 'en': '99 exercises with drawings and technique', 'tr': 'Çizimleri ve tekniğiyle 99 egzersiz'}),
     (8, False, {'ru': 'Программа под вашу цель, для зала и дома', 'en': 'A plan for your goal, at the gym or at home', 'tr': 'Hedefinize uygun program, salonda veya evde'}),
     (5, False, {'ru': 'Калории, белок и вода под вашу цель', 'en': 'Calories, protein and water for your goal', 'tr': 'Hedefinize göre kalori, protein ve su'}),
     (6, False, {'ru': 'Витамины и минералы из вашей еды', 'en': 'Vitamins and minerals from your food', 'tr': 'Yediklerinizden vitamin ve mineraller'}),
